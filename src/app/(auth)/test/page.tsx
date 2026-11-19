@@ -9,15 +9,73 @@ import { CheckboxField } from "@/components/shared/form/fields/CheckboxField"
 import { RadioGroupField } from "@/components/shared/form/fields/RadioGroupField"
 import { CheckboxGroupField } from "@/components/shared/form/fields/CheckboxGroupField"
 import { SwitchField } from "@/components/shared/form/fields/SwitchField"
+import FormBuilder from "@/components/shared/form/FormBuilder"
 
+import { z } from "zod";
 
 export default function Test() {
     const [statuses, setStatuses] = React.useState<string[]>([]);
     return (
         <div className='mx-4'>
-            <h1>
+            <h1 className="my-4">
                 Hello Login Page
             </h1>
+            <div className="border border-primary p-4">
+                <FormBuilder
+                    id="userForm"
+                    fields={[
+                        {
+                            name: "name",
+                            label: "Name",
+                            type: "text",
+                            placeholder: "Full name",
+                            isRequired: true,
+                            size: 1,
+                            rules: z.string().min(3, "Name must be at least 3 characters"),
+                        },
+                        {
+                            name: "email",
+                            label: "Email",
+                            type: "email",
+                            placeholder: "Email address",
+                            isRequired: true,
+                            size: 1,
+                            rules: z.string().email("Enter a valid email"),
+                        },
+                        {
+                            name: "role",
+                            label: "Role",
+                            type: "select",
+                            placeholder: "Select role",
+                            options: [
+                                { value: "admin", label: "Admin" },
+                                { value: "agent", label: "Agent" },
+                                { value: "customer", label: "Customer" },
+                            ],
+                            rules: z.string().min(1, "Role is required"),
+                        },
+                        {
+                            name: "message",
+                            label: "Message",
+                            type: "textarea",
+                            placeholder: "Write your message...",
+                            rows: 4,
+                            // rules: z.string().min(10, "Message is too short"),
+                        },
+                    ]}
+                    defaultValues={{
+                        name: "",
+                        email: "",
+                        role: "",
+                        message: "",
+                    }}
+                    onSubmit={(data, { reset }) => {
+                        console.log(data);
+                        reset();
+                    }}
+                    submitLabel="Create User"
+                />
+            </div>
             <SwitchField
                 label="Email notifications"
                 name="notifications"
