@@ -2,6 +2,9 @@
 
 import * as React from "react";
 
+import { Button } from '@/components/ui/button'
+import ConfirmModal from "@/components/shared/ConfirmModal"
+
 import { InputField } from "@/components/shared/form/fields/InputField"
 import { TextareaField } from "@/components/shared/form/fields/TextareaField"
 import { SelectField } from "@/components/shared/form/fields/SelectField"
@@ -15,11 +18,29 @@ import { z } from "zod";
 
 export default function Test() {
     const [statuses, setStatuses] = React.useState<string[]>([]);
+    const [open, setOpen] = React.useState<boolean>(false);
+
     return (
         <div className='mx-4'>
             <h1 className="my-4">
                 Hello Login Page
             </h1>
+            <Button className="mb-4" onClick={() => setOpen(true)}>
+                Delete User
+            </Button>
+
+            <ConfirmModal
+                open={open}
+                onOpenChange={setOpen}
+                modalHeader="Delete User"
+                message="Are you sure you want to delete this user?"
+                confirmBtnText="Delete"
+                cancelBtnText="Cancel"
+                onConfirm={() => {
+                    console.log("Confirmed deletion");
+                    setOpen(false);
+                }}
+            />
             <div className="border border-primary p-4">
                 <FormBuilder
                     id="userForm"
