@@ -1,0 +1,81 @@
+export class FetchError extends Error {
+    constructor(
+        message: string,
+        public status: number,
+        public statusText: string,
+        public data?: unknown
+    ) {
+        super(message);
+        this.name = "FetchError";
+    }
+}
+
+export interface FetcherOptions extends RequestInit {
+    params?: Record<string, string | number | boolean | undefined>;
+}
+
+export async function fetcher<T>(
+    urlOrEndpoint: string,
+    options?: FetcherOptions
+): Promise<T> {
+    const { params, headers, ...restOptions } = options || {};
+
+    // Support both absolute URLs and relative endpoints
+    let url = urlOrEndpoint;
+    if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "https://helpdesk-api.local";
+        url = `${baseUrl.replace(/\/$/, "")}/${urlOrEndpoint.replace(/^\//, "")}`;
+    }
+
+    // Append query params if provided
+    if (params) {
+        const parsedUrl = new URL(url);
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined) {
+                parsedUrl.searchParams.set(key, String(value));
+            }
+        });
+        url = parsedUrl.toString();
+    }
+
+    let response: Response;
+    try {
+        response = await fetch(url, {
+            headers: {
+                "Content-Type": "application/json",
+                ...headers,
+            },
+            ...restOptions,
+        });
+    } catch (error) {
+        let message = error instanceof Error ? error.message : "Network error";
+        if (error && typeof error === "object" && "cause" in error && error.cause) {
+            const cause = (error as { cause: { message?: string } | string }).cause;
+            const causeMsg = typeof cause === "object" && cause.message ? cause.message : String(cause);
+            message = `${message} (${causeMsg})`;
+        }
+        throw new Error(`Fetch failed for "${url}": ${message}`);
+    }
+
+    if (!response.ok) {
+        let errorData: unknown;
+        try {
+            errorData = await response.json();
+        } catch {
+            errorData = await response.text().catch(() => null);
+        }
+
+        const message =
+            typeof errorData === "object" && errorData && "message" in errorData
+                ? String((errorData as { message: unknown }).message)
+                : `HTTP ${response.status} ${response.statusText}`;
+
+        throw new FetchError(message, response.status, response.statusText, errorData);
+    }
+
+    if (response.status === 204) {
+        return null as T;
+    }
+
+    return response.json();
+}

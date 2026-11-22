@@ -1,0 +1,28 @@
+import { ApiResponse } from "@/types/api"
+
+export type TicketStatus = "open" | "in_progress" | "closed";
+
+export type TicketPriority = "low" | "medium" | "high";
+
+export type Ticket = {
+    id: string;
+    subject: string;
+    description: string;
+    status: TicketStatus;
+    priority: TicketPriority;
+    customer: {
+        id: string;
+        name: string;
+        email: string;
+    };
+    created_at: string;
+};
+
+export type TicketsStats = {
+    total: number;
+    open: number;
+    in_progress: number;
+    closed: number;
+};
+
+export type TicketsResponse = ApiResponse<Ticket>;
