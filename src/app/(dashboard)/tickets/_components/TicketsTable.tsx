@@ -1,5 +1,20 @@
 
+"use client";
+
+import { useMemo } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { X } from "lucide-react";
+import { Input } from "@/components/ui/input";
+
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+
 import GenericTable, {
     type Column,
 } from "@/components/shared/tables/GenericTable";
@@ -9,6 +24,11 @@ import type {
     TicketStatus,
     TicketPriority,
 } from "../_types";
+
+import {
+    TICKET_STATUSES,
+    TICKET_PRIORITIES,
+} from "../_constants";
 
 type TicketsTableProps = {
     tickets: Ticket[];
@@ -62,10 +82,7 @@ const columns: Column<Ticket>[] = [
         key: "priority",
         header: "Priority",
         render: (ticket) => (
-            <Badge
-                variant="outline"
-                className={priorityStyles[ticket.priority]}
-            >
+            <Badge variant="outline" className={priorityStyles[ticket.priority]}>
                 {formatLabel(ticket.priority)}
             </Badge>
         ),
@@ -74,10 +91,7 @@ const columns: Column<Ticket>[] = [
         key: "status",
         header: "Status",
         render: (ticket) => (
-            <Badge
-                variant="outline"
-                className={statusStyles[ticket.status]}
-            >
+            <Badge variant="outline" className={statusStyles[ticket.status]}>
                 {formatLabel(ticket.status)}
             </Badge>
         ),
@@ -98,12 +112,229 @@ const columns: Column<Ticket>[] = [
 ];
 
 export default function TicketsTable({ tickets }: TicketsTableProps) {
+    const router = useRouter();
+    const searchParams = useSearchParams();
+
+    const search = searchParams.get("search") ?? "";
+    const status = searchParams.get("status") ?? "all";
+    const priority = searchParams.get("priority") ?? "all";
+    const currentPage = Math.max(
+        1,
+        Number(searchParams.get("page") ?? "1") || 1
+    );
+
+    const pageSize = 2;
+
+    function updateSearchParams(
+        key: string,
+        value: string,
+        replace = false,
+        removeAll = false,
+    ) {
+        const params = new URLSearchParams(removeAll ? "" : searchParams.toString());
+
+        if (!value || value === "all" || (key === "page" && value === "1")) {
+            params.delete(key);
+        } else {
+            params.set(key, value);
+        }
+
+        if (key !== "page") {
+            params.delete("page");
+        }
+
+        const queryString = params.toString();
+        const url = queryString ? `/tickets?${queryString}` : "/tickets";
+
+        if (replace) {
+            router.replace(url);
+        } else {
+            router.push(url);
+        }
+    }
+
+    // Filtering
+    const filteredTickets = useMemo(() => {
+        return tickets.filter((ticket) => {
+            const matchesSearch = [
+                ticket.subject,
+                ticket.description,
+                ticket.customer.name,
+                ticket.customer.email,
+            ]
+                .join(" ")
+                .toLowerCase()
+                .includes(search.trim().toLowerCase());
+
+            const matchesStatus =
+                status === "all" || ticket.status === status;
+
+            const matchesPriority =
+                priority === "all" || ticket.priority === priority;
+
+            return matchesSearch && matchesStatus && matchesPriority;
+        });
+    }, [tickets, search, status, priority]);
+
+    // Pagination calculations
+    const totalItems = filteredTickets.length;
+
+    const paginatedTickets = useMemo(() => {
+        const startIndex = (currentPage - 1) * pageSize;
+        const endIndex = startIndex + pageSize;
+
+        return filteredTickets.slice(startIndex, endIndex);
+    }, [filteredTickets, currentPage]);
+
+    // Reset page when filters change
+    const handleSearchChange = (value: string) => {
+        updateSearchParams("search", value, true);
+    };
+
+    const handleStatusChange = (value: string | null) => {
+        updateSearchParams("status", value ?? "all");
+    };
+
+    const handlePriorityChange = (value: string | null) => {
+        updateSearchParams("priority", value ?? "all");
+    };
+
+    const handlePageChange = (page: number) => {
+        updateSearchParams("page", String(page));
+    };
+
+    const activeFilters = [
+        ...(search
+            ? [{ key: "search", label: `Search: ${search}` }]
+            : []),
+
+        ...(status !== "all"
+            ? [{
+                key: "status",
+                label: `Status: ${TICKET_STATUSES.find((item) => item.value === status)?.label
+                    }`,
+            }]
+            : []),
+
+        ...(priority !== "all"
+            ? [{
+                key: "priority",
+                label: `Priority: ${TICKET_PRIORITIES.find((item) => item.value === priority)?.label
+                    }`,
+            }]
+            : []),
+    ];
+
+    const handleRemoveFilter = (key: string): void => {
+        if (key == 'all_filters') {
+            updateSearchParams("all_filters", "", false, true)
+        } else {
+            updateSearchParams(key, "")
+        }
+    }
+
     return (
         <GenericTable
-            data={tickets}
+            data={paginatedTickets}
             columns={columns}
             rowKey={(ticket) => ticket.id}
             emptyMessage="No tickets found."
+            toolbar={
+                <>
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                        <Input
+                            placeholder="Search tickets..."
+                            value={search}
+                            onChange={(event) =>
+                                handleSearchChange(event.target.value)
+                            }
+                            className="sm:max-w-xs"
+                        />
+
+                        <Select
+                            value={status}
+                            onValueChange={handleStatusChange}
+                        >
+                            <SelectTrigger className="w-full sm:w-44">
+                                <SelectValue placeholder="Filter by status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">All statuses</SelectItem>
+                                {TICKET_STATUSES.map((item) => (
+                                    <SelectItem key={item.value} value={item.value}>
+                                        {item.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+
+                        <Select
+                            value={priority}
+                            onValueChange={handlePriorityChange}
+                        >
+                            <SelectTrigger className="w-full sm:w-44">
+                                <SelectValue placeholder="Filter by priority" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">All priorities</SelectItem>
+                                {TICKET_PRIORITIES.map((item) => (
+                                    <SelectItem key={item.value} value={item.value}>
+                                        {item.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="mt-4">
+                        {activeFilters.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-sm text-slate-500">
+                                    Active filters:
+                                </span>
+
+                                {activeFilters.map((filter) => (
+                                    <Badge
+                                        key={filter.key}
+                                        variant="secondary"
+                                        className="gap-1 py-1"
+                                    >
+                                        {filter.label}
+                                        <button
+                                            type="button"
+                                            aria-label={`Remove ${filter.key} filter`}
+                                            onClick={() => handleRemoveFilter(filter.key)}
+                                            className="cursor-pointer rounded-full hover:bg-primary/20"
+                                        >
+                                            <X className="size-3" />
+                                        </button>
+                                    </Badge>
+                                ))}
+                                <Badge
+                                    key={'all_filters'}
+                                    variant="destructive"
+                                    className="gap-1 py-1"
+                                >
+                                    Remove All
+                                    <button
+                                        type="button"
+                                        aria-label={`Remove all filter`}
+                                        onClick={() => handleRemoveFilter('all_filters')}
+                                        className="cursor-pointer rounded-full hover:bg-destructive/20"
+                                    >
+                                        <X className="size-3" />
+                                    </button>
+                                </Badge>
+                            </div>
+                        )}
+                    </div>
+                </>
+            }
+            pagination={{
+                currentPage,
+                pageSize,
+                totalItems,
+                onPageChange: handlePageChange,
+            }}
         />
     );
 }
