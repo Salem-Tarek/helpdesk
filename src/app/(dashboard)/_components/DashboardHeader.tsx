@@ -13,7 +13,7 @@ export default function DashboardHeader({
     setMobileOpen: (value: boolean) => void;
 }) {
     return (
-        <header className="flex h-16 items-center border-b bg-white px-4 md:px-6">
+        <header className="flex h-16 items-center border-b bg-white px-4">
             {/* Mobile toggle */}
             <Button
                 variant="ghost"

@@ -1,6 +1,12 @@
-export type ApiResponse<T> = {
-    total: number;
+export type PaginationProps = {
     page: number;
     limit: number;
+    totalItems: number;
+    totalPages: number;
+    onPageChange: (page: number) => void;
+};
+
+export type ApiResponse<T> = {
     data: T[];
+    pagination: Omit<PaginationProps, 'onPageChange'>
 }

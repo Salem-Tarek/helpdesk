@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import GenericTable, {
     type Column,
 } from "@/components/shared/tables/GenericTable";
+import { PaginationProps } from "@/types/api"
 
 import type {
     Ticket,
@@ -32,18 +33,21 @@ import {
 
 type TicketsTableProps = {
     tickets: Ticket[];
+    pagination?: Omit<PaginationProps, "onPageChange">;
 };
 
 const statusStyles: Record<TicketStatus, string> = {
     open: "border-blue-200 bg-blue-50 text-blue-700",
     in_progress: "border-amber-200 bg-amber-50 text-amber-700",
     closed: "border-green-200 bg-green-50 text-green-700",
+    all: ''
 };
 
 const priorityStyles: Record<TicketPriority, string> = {
     low: "border-slate-200 bg-slate-50 text-slate-600",
     medium: "border-amber-200 bg-amber-50 text-amber-700",
     high: "border-red-200 bg-red-50 text-red-700",
+    all: ''
 };
 
 const formatLabel = (value: string) =>
@@ -111,27 +115,38 @@ const columns: Column<Ticket>[] = [
     },
 ];
 
-export default function TicketsTable({ tickets }: TicketsTableProps) {
+export default function TicketsTable({ tickets, pagination }: TicketsTableProps) {
     const router = useRouter();
     const searchParams = useSearchParams();
 
     const search = searchParams.get("search") ?? "";
-    const status = searchParams.get("status") ?? "all";
-    const priority = searchParams.get("priority") ?? "all";
+    const statusParam = searchParams.get("status") ?? "all";
+    const priorityParam = searchParams.get("priority") ?? "all";
+
+    const status: TicketStatus = TICKET_STATUSES.some(
+        (item) => item.value === statusParam
+    )
+        ? statusParam as TicketStatus
+        : "all";
+
+    const priority: TicketPriority = TICKET_PRIORITIES.some(
+        (item) => item.value === priorityParam
+    )
+        ? priorityParam as TicketPriority
+        : "all";
     const currentPage = Math.max(
         1,
         Number(searchParams.get("page") ?? "1") || 1
     );
 
-    const pageSize = 2;
+    const pageSize = 10;
 
     function updateSearchParams(
         key: string,
         value: string,
         replace = false,
-        removeAll = false,
     ) {
-        const params = new URLSearchParams(removeAll ? "" : searchParams.toString());
+        const params = new URLSearchParams(searchParams.toString());
 
         if (!value || value === "all" || (key === "page" && value === "1")) {
             params.delete(key);
@@ -178,6 +193,7 @@ export default function TicketsTable({ tickets }: TicketsTableProps) {
 
     // Pagination calculations
     const totalItems = filteredTickets.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
 
     const paginatedTickets = useMemo(() => {
         const startIndex = (currentPage - 1) * pageSize;
@@ -188,7 +204,7 @@ export default function TicketsTable({ tickets }: TicketsTableProps) {
 
     // Reset page when filters change
     const handleSearchChange = (value: string) => {
-        updateSearchParams("search", value, true);
+        updateSearchParams("search", value)
     };
 
     const handleStatusChange = (value: string | null) => {
@@ -227,7 +243,7 @@ export default function TicketsTable({ tickets }: TicketsTableProps) {
 
     const handleRemoveFilter = (key: string): void => {
         if (key == 'all_filters') {
-            updateSearchParams("all_filters", "", false, true)
+            router.push("/tickets");
         } else {
             updateSearchParams(key, "")
         }
@@ -330,9 +346,10 @@ export default function TicketsTable({ tickets }: TicketsTableProps) {
                 </>
             }
             pagination={{
-                currentPage,
-                pageSize,
-                totalItems,
+                page: currentPage,
+                limit: pageSize,
+                totalPages: totalPages,
+                totalItems: totalItems,
                 onPageChange: handlePageChange,
             }}
         />

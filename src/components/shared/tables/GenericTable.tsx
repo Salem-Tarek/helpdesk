@@ -2,6 +2,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { PaginationProps } from "@/types/api"
 
 import {
     Table,
@@ -11,19 +12,13 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { Button } from "@/components/ui/button"
 
 export type Column<T> = {
     key: string;
     header: string;
     render: (row: T) => ReactNode;
     className?: string;
-};
-
-type PaginationProps = {
-    currentPage: number;
-    pageSize: number;
-    totalItems: number;
-    onPageChange: (page: number) => void;
 };
 
 type GenericTableProps<T> = {
@@ -43,9 +38,6 @@ export default function GenericTable<T,>({
     toolbar,
     pagination,
 }: GenericTableProps<T>) {
-    const totalPages = pagination
-        ? Math.ceil(pagination.totalItems / pagination.pageSize)
-        : 0;
 
     return (
         <div className="space-y-4">
@@ -103,40 +95,38 @@ export default function GenericTable<T,>({
                         {pagination.totalItems === 0
                             ? "No results"
                             : `Showing ${Math.min(
-                                (pagination.currentPage - 1) * pagination.pageSize + 1,
+                                (pagination.page - 1) * pagination.limit + 1,
                                 pagination.totalItems
                             )}–${Math.min(
-                                pagination.currentPage * pagination.pageSize,
+                                pagination.page * pagination.limit,
                                 pagination.totalItems
                             )} of ${pagination.totalItems}`}
                     </p>
 
                     <div className="flex items-center gap-2">
-                        <button
-                            type="button"
-                            disabled={pagination.currentPage <= 1}
+                        <Button
+                            disabled={pagination.page <= 1}
                             onClick={() =>
-                                pagination.onPageChange(pagination.currentPage - 1)
+                                pagination.onPageChange(pagination.page - 1)
                             }
-                            className="rounded-md border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+                            variant="outline"
                         >
                             Previous
-                        </button>
+                        </Button>
 
                         <span className="text-sm text-slate-600">
-                            Page {pagination.currentPage} of {totalPages || 1}
+                            Page {pagination.page} of {pagination.totalPages || 1}
                         </span>
 
-                        <button
-                            type="button"
-                            disabled={pagination.currentPage >= totalPages}
+                        <Button
+                            disabled={pagination.page >= pagination.totalPages}
                             onClick={() =>
-                                pagination.onPageChange(pagination.currentPage + 1)
+                                pagination.onPageChange(pagination.page + 1)
                             }
-                            className="rounded-md border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+                            variant="outline"
                         >
                             Next
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}

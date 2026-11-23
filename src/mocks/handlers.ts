@@ -5,43 +5,55 @@ export const handlers = [
     http.get("https://helpdesk-api.local/tickets", ({ request }) => {
         const url = new URL(request.url);
 
-        const page = Number(url.searchParams.get("page") || 1);
-        const limit = Number(url.searchParams.get("limit") || 10);
+        const hasPagination =
+            url.searchParams.has("page") || url.searchParams.has("limit");
+        const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
+        const limit = Math.max(1, Number(url.searchParams.get("limit")) || 10);
 
-        const search = url.searchParams.get("search")?.toLowerCase();
+        const search = url.searchParams.get("search")?.trim().toLowerCase();
         const status = url.searchParams.get("status");
         const priority = url.searchParams.get("priority");
 
         let filteredTickets = [...tickets];
 
         if (search) {
-            filteredTickets = filteredTickets.filter((ticket) =>
-                ticket.subject.toLowerCase().includes(search)
+            filteredTickets = filteredTickets.filter(
+                (ticket) =>
+                    ticket.subject.toLowerCase().includes(search) ||
+                    ticket.description.toLowerCase().includes(search) ||
+                    ticket.customer.name.toLowerCase().includes(search) ||
+                    ticket.customer.email.toLowerCase().includes(search)
             );
         }
 
-        if (status) {
+        if (status && status !== "all") {
             filteredTickets = filteredTickets.filter(
                 (ticket) => ticket.status === status
             );
         }
 
-        if (priority) {
+        if (priority && priority !== "all") {
             filteredTickets = filteredTickets.filter(
                 (ticket) => ticket.priority === priority
             );
         }
 
         const total = filteredTickets.length;
-        const start = (page - 1) * limit;
+        const totalPages = Math.max(1, Math.ceil(total / limit));
 
-        const data = filteredTickets.slice(start, start + limit);
+        const start = (page - 1) * limit;
+        const data = hasPagination
+            ? filteredTickets.slice(start, start + limit)
+            : filteredTickets;
 
         return HttpResponse.json({
             data,
-            total,
-            page,
-            limit,
+            pagination: {
+                totalItems: total,
+                totalPages,
+                page,
+                limit,
+            },
         });
     }),
 

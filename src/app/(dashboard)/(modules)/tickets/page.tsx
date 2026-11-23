@@ -37,7 +37,7 @@ export default async function TicketsPage() {
                     </p>
                 </div>
 
-                <TicketsTable tickets={ticketsResponse.data} />
+                <TicketsTable tickets={ticketsResponse.data} pagination={ticketsResponse.pagination} />
             </section>
         </div>
     );
