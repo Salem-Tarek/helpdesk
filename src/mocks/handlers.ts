@@ -2,7 +2,60 @@ import { http, HttpResponse } from "msw";
 import { tickets } from "./data/tickets";
 
 export const handlers = [
-    http.get("https://helpdesk-api.local/tickets", ({ request }) => {
+    http.get("*/tickets/stats", () => {
+        const total = tickets.length;
+
+        const open = tickets.filter(
+            (ticket) => ticket.status === "open"
+        ).length;
+
+        const in_progress = tickets.filter(
+            (ticket) => ticket.status === "in_progress"
+        ).length;
+
+        const closed = tickets.filter(
+            (ticket) => ticket.status === "closed"
+        ).length;
+
+        return HttpResponse.json({
+            total,
+            open,
+            in_progress,
+            closed,
+        });
+    }),
+
+    http.get("*/ticket/:id", ({ params }) => {
+        const { id } = params;
+
+        const ticket = tickets.find((t) => String(t.id) === String(id));
+
+        if (!ticket) {
+            return HttpResponse.json(
+                { message: `Ticket with id "${id}" not found` },
+                { status: 404 }
+            );
+        }
+
+        return HttpResponse.json({ data: ticket });
+    }),
+
+    http.get("*/tickets/:id", ({ params }) => {
+        const { id } = params;
+
+        const ticket = tickets.find((t) => String(t.id) === String(id));
+
+        if (!ticket) {
+            return HttpResponse.json(
+                { message: `Ticket with id "${id}" not found` },
+                { status: 404 }
+            );
+        }
+
+        return HttpResponse.json({ data: ticket });
+    }),
+
+    http.get("*/tickets", ({ request }) => {
         const url = new URL(request.url);
 
         const hasPagination =
@@ -54,44 +107,6 @@ export const handlers = [
                 page,
                 limit,
             },
-        });
-    }),
-
-    http.get("https://helpdesk-api.local/ticket/:id", ({ params }) => {
-        const { id } = params;
-
-        const ticket = tickets.find((t) => String(t.id) === String(id));
-
-        if (!ticket) {
-            return HttpResponse.json(
-                { message: `Ticket with id "${id}" not found` },
-                { status: 404 }
-            );
-        }
-
-        return HttpResponse.json({ data: ticket });
-    }),
-
-    http.get("https://helpdesk-api.local/tickets/stats", () => {
-        const total = tickets.length;
-
-        const open = tickets.filter(
-            (ticket) => ticket.status === "open"
-        ).length;
-
-        const in_progress = tickets.filter(
-            (ticket) => ticket.status === "in_progress"
-        ).length;
-
-        const closed = tickets.filter(
-            (ticket) => ticket.status === "closed"
-        ).length;
-
-        return HttpResponse.json({
-            total,
-            open,
-            in_progress,
-            closed,
         });
     }),
 ];

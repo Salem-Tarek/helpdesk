@@ -48,6 +48,30 @@ export async function fetcher<T>(
             ...restOptions,
         });
     } catch (error) {
+        // If MSW interceptor was detached or bypassed in development, fall back gracefully to local mock data
+        if (
+            process.env.NODE_ENV === "development" &&
+            (url.includes("helpdesk-api.local") || url.includes("localhost"))
+        ) {
+            try {
+                const { handleMockFallback } = await import("@/mocks/fallback");
+                return handleMockFallback(url) as T;
+            } catch (fallbackError) {
+                if (
+                    fallbackError &&
+                    typeof fallbackError === "object" &&
+                    "status" in fallbackError &&
+                    fallbackError.status === 404
+                ) {
+                    throw new FetchError(
+                        (fallbackError as Error).message || "Not found",
+                        404,
+                        "Not Found"
+                    );
+                }
+            }
+        }
+
         let message = error instanceof Error ? error.message : "Network error";
         if (error && typeof error === "object" && "cause" in error && error.cause) {
             const cause = (error as { cause: { message?: string } | string }).cause;
