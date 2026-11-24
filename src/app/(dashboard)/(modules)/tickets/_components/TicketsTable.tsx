@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import Link from "next/link";
 
 import {
     Select,
@@ -59,9 +60,12 @@ const columns: Column<Ticket>[] = [
         header: "Ticket",
         render: (ticket) => (
             <div className="max-w-xs">
-                <p className="truncate font-medium text-[#0F172A]">
+                <Link
+                    href={`/tickets/${ticket.id}`}
+                    className="font-medium text-primary hover:underline"
+                >
                     {ticket.subject}
-                </p>
+                </Link>
                 <p className="mt-1 truncate text-xs text-[#64748B]">
                     {ticket.description}
                 </p>

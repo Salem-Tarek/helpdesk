@@ -1,4 +1,4 @@
-import { ApiResponse } from "@/types/api"
+import { ApiResponse, SingleItemApiResponse } from "@/types/api"
 
 export type TicketStatus = "open" | "in_progress" | "closed" | "all";
 
@@ -26,3 +26,4 @@ export type TicketsStats = {
 };
 
 export type TicketsResponse = ApiResponse<Ticket>;
+export type TicketResponse = SingleItemApiResponse<Ticket>;

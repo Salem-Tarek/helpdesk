@@ -10,3 +10,7 @@ export type ApiResponse<T> = {
     data: T[];
     pagination: Omit<PaginationProps, 'onPageChange'>
 }
+
+export type SingleItemApiResponse<T> = {
+    data: T;
+}

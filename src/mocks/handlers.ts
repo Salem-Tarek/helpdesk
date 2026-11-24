@@ -57,6 +57,21 @@ export const handlers = [
         });
     }),
 
+    http.get("https://helpdesk-api.local/ticket/:id", ({ params }) => {
+        const { id } = params;
+
+        const ticket = tickets.find((t) => String(t.id) === String(id));
+
+        if (!ticket) {
+            return HttpResponse.json(
+                { message: `Ticket with id "${id}" not found` },
+                { status: 404 }
+            );
+        }
+
+        return HttpResponse.json({ data: ticket });
+    }),
+
     http.get("https://helpdesk-api.local/tickets/stats", () => {
         const total = tickets.length;
 
