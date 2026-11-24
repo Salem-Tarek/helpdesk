@@ -52,7 +52,7 @@ function SelectField({
                 {required && <span className="text-destructive">*</span>}
             </FieldLabel>
 
-            <Select required={required} {...props}>
+            <Select items={options} required={required} {...props}>
                 <SelectTrigger
                     id={selectId}
                     aria-invalid={!!error}

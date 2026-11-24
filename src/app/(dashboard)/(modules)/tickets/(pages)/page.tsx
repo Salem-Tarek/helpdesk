@@ -1,7 +1,7 @@
 
-import { getTickets, getTicketsStats } from "./_services/tickets.service";
-import TicketsStats from "./_components/TicketsStats";
-import TicketsTable from "./_components/TicketsTable";
+import { getTickets, getTicketsStats } from "../_services/tickets.service";
+import TicketsStats from "../_components/TicketsStats";
+import TicketsTable from "../_components/TicketsTable";
 
 export default async function TicketsPage() {
     const [ticketsResponse, stats] = await Promise.all([

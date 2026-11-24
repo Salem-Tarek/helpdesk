@@ -259,6 +259,8 @@ export default function TicketsTable({ tickets, pagination }: TicketsTableProps)
             columns={columns}
             rowKey={(ticket) => ticket.id}
             emptyMessage="No tickets found."
+            addBtnText="New Task"
+            addBtnHref="/tickets/create"
             toolbar={
                 <>
                     <div className="flex flex-col gap-3 sm:flex-row">

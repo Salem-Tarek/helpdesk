@@ -1,7 +1,7 @@
 
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { getTicket } from "../_services/tickets.service";
+import { getTicket } from "../../_services/tickets.service";
 import { notFound } from "next/navigation";
 
 type TicketDetailsProps = {

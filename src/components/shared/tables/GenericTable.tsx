@@ -3,6 +3,8 @@
 
 import type { ReactNode } from "react";
 import { PaginationProps } from "@/types/api"
+import Link from "next/link";
+import { Plus } from "lucide-react";
 
 import {
     Table,
@@ -26,6 +28,8 @@ type GenericTableProps<T> = {
     columns: Column<T>[];
     rowKey: (row: T) => string | number;
     emptyMessage?: string;
+    addBtnText?: string;
+    addBtnHref?: string;
     toolbar?: ReactNode;
     pagination?: PaginationProps;
 };
@@ -35,13 +39,32 @@ export default function GenericTable<T,>({
     columns,
     rowKey,
     emptyMessage = "No data found.",
+    addBtnText = "Add New Item",
+    addBtnHref = "",
     toolbar,
     pagination,
 }: GenericTableProps<T>) {
 
     return (
         <div className="space-y-4">
-            {toolbar && <div>{toolbar}</div>}
+            {
+                toolbar &&
+                (
+                    <>
+                        <div>{toolbar}</div>
+                        {addBtnHref && (
+                            <div className="flex justify-end mt-4">
+                                <Link href={addBtnHref}>
+                                    <Button>
+                                        <Plus />
+                                        {addBtnText}
+                                    </Button>
+                                </Link>
+                            </div>
+                        )}
+                    </>
+                )
+            }
 
             <div className="overflow-x-auto rounded-xl border bg-white">
                 <Table>
