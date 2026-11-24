@@ -53,8 +53,7 @@ export default function DashboardSidebar({
                     const Icon = item.icon;
 
                     const isActive =
-                        pathname === item.href ||
-                        pathname.startsWith(`${item.href}/`);
+                        pathname === item.href;
 
                     return (
                         <Link
