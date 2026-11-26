@@ -28,8 +28,18 @@ export async function getTicketsStats() {
 }
 
 export async function createTicket(payload: CreateTicketPayload) {
-    const res = await fetcher<{ data: Ticket }>("/tickets", {
+    const res = await fetcher<{ data: Ticket, message: string }>("/tickets", {
         method: "POST",
+        body: JSON.stringify(payload),
+    });
+
+    revalidatePath("/tickets");
+    return res;
+}
+
+export async function updateTicket(id: number | string, payload: Partial<CreateTicketPayload>) {
+    const res = await fetcher<{ data: Ticket, message: string }>(`/tickets/${id}`, {
+        method: "PATCH",
         body: JSON.stringify(payload),
     });
 

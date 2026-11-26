@@ -210,3 +210,8 @@
     @apply font-sans;
   }
 }
+
+/* Toaster */
+[data-type="success"] [data-slot="toast-icon"] {
+  color: var(--success) !important;
+}

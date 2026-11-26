@@ -142,8 +142,54 @@ export const handlers = [
         tickets.unshift(newTicket);
 
         return HttpResponse.json(
-            { data: newTicket },
+            { data: newTicket, message: "Ticket created successfully" },
             { status: 201 }
+        );
+    }),
+
+    http.patch("*/tickets/:id", async ({ request, params }) => {
+        const body = (await request.json()) as CreateTicketPayload;
+        const { id } = params;
+
+        const ticketIndex = tickets.findIndex(ticket => ticket.id === id);
+
+        if (ticketIndex === -1) {
+            return HttpResponse.json(
+                { message: "Ticket not found" },
+                { status: 404 }
+            );
+        }
+
+        const customerMap: Record<string, { name: string; email: string }> = {
+            "1": { name: "Ahmed Mohamed", email: "ahmed@example.com" },
+            "2": { name: "Sara Ali", email: "sara@example.com" },
+            "3": { name: "Omar Hassan", email: "omar@example.com" },
+        };
+
+        const customerInfo = customerMap[body.customerId] || {
+            name: `Customer #${body.customerId}`,
+            email: `customer${body.customerId}@example.com`,
+        };
+
+        const existingTicket = tickets[ticketIndex];
+
+        const updatedTicket: Ticket = {
+            ...existingTicket,
+            subject: body.subject,
+            description: body.description,
+            priority: body.priority,
+            customer: {
+                id: body.customerId,
+                name: customerInfo.name,
+                email: customerInfo.email,
+            },
+        };
+
+        tickets[ticketIndex] = updatedTicket;
+
+        return HttpResponse.json(
+            { data: updatedTicket, message: "Ticket updated successfully" },
+            { status: 200 }
         );
     }),
 ];

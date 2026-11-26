@@ -6,8 +6,9 @@ import { useState } from 'react'
 import FormBuilder from "@/components/shared/form/FormBuilder";
 import type { FormFieldConfig } from "@/components/shared/form/types";
 
-import { createTicket } from "../_services/tickets.service"
+import { createTicket, updateTicket } from "../_services/tickets.service"
 import type { CreateTicketPayload } from "../_types/index"
+import { useToast } from "@/hooks/useToast"
 
 const fields: FormFieldConfig[] = [
     {
@@ -59,18 +60,28 @@ const fields: FormFieldConfig[] = [
     },
 ];
 
-export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = false }) {
+type CreateUpdateTicketForm = {
+    defaultValues?: any,
+    isEdit?: boolean,
+    id?: string | number
+}
+
+export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = false, id = '' }: CreateUpdateTicketForm) {
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
+    const { showSuccessToaster, showErrorToaster } = useToast();
+
     async function handleSubmit(
         data: CreateTicketPayload,
         { reset }: { reset: (values?: any) => void }
     ) {
         try {
             setIsLoading(true);
-            const response = await createTicket(data);
+            const action = isEdit ? updateTicket(id, data) : createTicket(data);
+            const response = await action;
 
             if (response.data.id) {
+                showSuccessToaster(response.message)
                 reset();
                 router.push(`/tickets/${response.data.id}`);
             }
