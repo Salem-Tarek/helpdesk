@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { tickets } from "./data/tickets";
+import type { CreateTicketPayload, Ticket } from "@/app/(dashboard)/(modules)/tickets/_types/index";
 
 export const handlers = [
     http.get("*/tickets/stats", () => {
@@ -108,5 +109,41 @@ export const handlers = [
                 limit,
             },
         });
+    }),
+
+    http.post("*/tickets", async ({ request }) => {
+        const body = (await request.json()) as CreateTicketPayload;
+
+        const customerMap: Record<string, { name: string; email: string }> = {
+            "1": { name: "Ahmed Mohamed", email: "ahmed@example.com" },
+            "2": { name: "Sara Ali", email: "sara@example.com" },
+            "3": { name: "Omar Hassan", email: "omar@example.com" },
+        };
+
+        const customerInfo = customerMap[body.customerId] || {
+            name: "Customer #" + body.customerId,
+            email: `customer${body.customerId}@example.com`,
+        };
+
+        const newTicket: Ticket = {
+            id: String(Date.now()),
+            subject: body.subject,
+            description: body.description,
+            status: "open",
+            priority: body.priority,
+            customer: {
+                id: body.customerId,
+                name: customerInfo.name,
+                email: customerInfo.email,
+            },
+            created_at: new Date().toISOString(),
+        };
+
+        tickets.unshift(newTicket);
+
+        return HttpResponse.json(
+            { data: newTicket },
+            { status: 201 }
+        );
     }),
 ];

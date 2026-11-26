@@ -1,6 +1,9 @@
+"use server";
+
 import { fetcher, FetchError } from "@/lib/fetcher";
-import { TicketsResponse, TicketsStats, Ticket } from "../_types/index"
-import { API_URL } from "@/config/api"
+import { TicketsResponse, TicketsStats, Ticket, CreateTicketPayload } from "../_types/index";
+import { API_URL } from "@/config/api";
+import { revalidatePath } from "next/cache";
 
 export async function getTickets() {
     return fetcher<TicketsResponse>(`${API_URL}/tickets`, { cache: "no-store" });
@@ -22,4 +25,14 @@ export async function getTicketsStats() {
     return fetcher<TicketsStats>(`${API_URL}/tickets/stats`, {
         cache: "no-store",
     });
+}
+
+export async function createTicket(payload: CreateTicketPayload) {
+    const res = await fetcher<{ data: Ticket }>("/tickets", {
+        method: "POST",
+        body: JSON.stringify(payload),
+    });
+
+    revalidatePath("/tickets");
+    return res;
 }

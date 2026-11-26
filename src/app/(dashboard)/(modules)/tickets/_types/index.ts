@@ -27,3 +27,10 @@ export type TicketsStats = {
 
 export type TicketsResponse = ApiResponse<Ticket>;
 export type TicketResponse = SingleItemApiResponse<Ticket>;
+
+export type CreateTicketPayload = {
+    subject: string;
+    description: string;
+    customerId: string;
+    priority: "low" | "medium" | "high";
+};

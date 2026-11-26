@@ -2,9 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-
+import { useState } from 'react'
 import FormBuilder from "@/components/shared/form/FormBuilder";
 import type { FormFieldConfig } from "@/components/shared/form/types";
+
+import { createTicket } from "../_services/tickets.service"
+import type { CreateTicketPayload } from "../_types/index"
 
 const fields: FormFieldConfig[] = [
     {
@@ -56,13 +59,27 @@ const fields: FormFieldConfig[] = [
     },
 ];
 
-export default function CreateTicketForm() {
+export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = false }) {
     const router = useRouter();
+    const [isLoading, setIsLoading] = useState(false);
+    async function handleSubmit(
+        data: CreateTicketPayload,
+        { reset }: { reset: (values?: any) => void }
+    ) {
+        try {
+            setIsLoading(true);
+            const response = await createTicket(data);
 
-    function handleSubmit(data: Record<string, unknown>) {
-        console.log(data);
-
-        // We'll implement the actual creation using a Server Action next.
+            if (response.data.id) {
+                reset();
+                router.push(`/tickets/${response.data.id}`);
+            }
+        } catch (error) {
+            console.error("Failed to create ticket:", error);
+        }
+        finally {
+            setIsLoading(false);
+        }
     }
 
     return (
@@ -70,9 +87,10 @@ export default function CreateTicketForm() {
             <FormBuilder
                 id="createTicketForm"
                 fields={fields}
-                defaultValues={{}}
+                defaultValues={defaultValues}
+                isPending={isLoading}
                 onSubmit={handleSubmit}
-                submitLabel="Create Ticket"
+                submitLabel={isEdit ? "Update" : "Create"}
             />
         </div>
     );

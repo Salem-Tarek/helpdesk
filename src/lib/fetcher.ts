@@ -38,47 +38,62 @@ export async function fetcher<T>(
         url = parsedUrl.toString();
     }
 
+    const requestHeaders = {
+        "Content-Type": "application/json",
+        ...headers,
+    };
+
     let response: Response;
     try {
         response = await fetch(url, {
-            headers: {
-                "Content-Type": "application/json",
-                ...headers,
-            },
+            headers: requestHeaders,
             ...restOptions,
         });
     } catch (error) {
-        // If MSW interceptor was detached or bypassed in development, fall back gracefully to local mock data
+        // If MSW interceptor was detached or bypassed in development, fall back to MSW handlers directly
         if (
             process.env.NODE_ENV === "development" &&
             (url.includes("helpdesk-api.local") || url.includes("localhost"))
         ) {
             try {
                 const { handleMockFallback } = await import("@/mocks/fallback");
-                return handleMockFallback(url) as T;
-            } catch (fallbackError) {
-                if (
-                    fallbackError &&
-                    typeof fallbackError === "object" &&
-                    "status" in fallbackError &&
-                    fallbackError.status === 404
-                ) {
-                    throw new FetchError(
-                        (fallbackError as Error).message || "Not found",
-                        404,
-                        "Not Found"
-                    );
-                }
-            }
-        }
+                const fallbackResponse = await handleMockFallback(url, {
+                    headers: requestHeaders,
+                    ...restOptions,
+                });
 
-        let message = error instanceof Error ? error.message : "Network error";
-        if (error && typeof error === "object" && "cause" in error && error.cause) {
-            const cause = (error as { cause: { message?: string } | string }).cause;
-            const causeMsg = typeof cause === "object" && cause.message ? cause.message : String(cause);
-            message = `${message} (${causeMsg})`;
+                if (fallbackResponse) {
+                    response = fallbackResponse;
+                } else {
+                    let message = error instanceof Error ? error.message : "Network error";
+                    if (error && typeof error === "object" && "cause" in error && error.cause) {
+                        const cause = (error as { cause: { message?: string } | string }).cause;
+                        const causeMsg = typeof cause === "object" && cause.message ? cause.message : String(cause);
+                        message = `${message} (${causeMsg})`;
+                    }
+                    throw new Error(`Fetch failed for "${url}": ${message}`);
+                }
+            } catch (fallbackError) {
+                if (fallbackError instanceof FetchError) {
+                    throw fallbackError;
+                }
+                let message = error instanceof Error ? error.message : "Network error";
+                if (error && typeof error === "object" && "cause" in error && error.cause) {
+                    const cause = (error as { cause: { message?: string } | string }).cause;
+                    const causeMsg = typeof cause === "object" && cause.message ? cause.message : String(cause);
+                    message = `${message} (${causeMsg})`;
+                }
+                throw new Error(`Fetch failed for "${url}": ${message}`);
+            }
+        } else {
+            let message = error instanceof Error ? error.message : "Network error";
+            if (error && typeof error === "object" && "cause" in error && error.cause) {
+                const cause = (error as { cause: { message?: string } | string }).cause;
+                const causeMsg = typeof cause === "object" && cause.message ? cause.message : String(cause);
+                message = `${message} (${causeMsg})`;
+            }
+            throw new Error(`Fetch failed for "${url}": ${message}`);
         }
-        throw new Error(`Fetch failed for "${url}": ${message}`);
     }
 
     if (!response.ok) {

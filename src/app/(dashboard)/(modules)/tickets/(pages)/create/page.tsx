@@ -1,4 +1,4 @@
-import CreateTicketForm from "../../_components/CreateTicketForm";
+import CreateUpdateTicketForm from "../../_components/CreateUpdateTicketForm";
 
 export default function CreateTicketPage() {
     return (
@@ -12,7 +12,7 @@ export default function CreateTicketPage() {
                 </p>
             </div>
 
-            <CreateTicketForm />
+            <CreateUpdateTicketForm />
         </div>
     );
 }
