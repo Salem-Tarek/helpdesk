@@ -23,8 +23,8 @@ import { PaginationProps } from "@/types/api"
 
 import type {
     Ticket,
-    TicketStatus,
-    TicketPriority,
+    TicketStatusFilter,
+    TicketPriorityFilter,
 } from "../_types";
 
 import {
@@ -37,14 +37,14 @@ type TicketsTableProps = {
     pagination?: Omit<PaginationProps, "onPageChange">;
 };
 
-const statusStyles: Record<TicketStatus, string> = {
+const statusStyles: Record<TicketStatusFilter, string> = {
     open: "border-blue-200 bg-blue-50 text-blue-700",
     in_progress: "border-amber-200 bg-amber-50 text-amber-700",
     closed: "border-green-200 bg-green-50 text-green-700",
     all: ''
 };
 
-const priorityStyles: Record<TicketPriority, string> = {
+const priorityStyles: Record<TicketPriorityFilter, string> = {
     low: "border-slate-200 bg-slate-50 text-slate-600",
     medium: "border-amber-200 bg-amber-50 text-amber-700",
     high: "border-red-200 bg-red-50 text-red-700",
@@ -127,16 +127,16 @@ export default function TicketsTable({ tickets, pagination }: TicketsTableProps)
     const statusParam = searchParams.get("status") ?? "all";
     const priorityParam = searchParams.get("priority") ?? "all";
 
-    const status: TicketStatus = TICKET_STATUSES.some(
+    const status: TicketStatusFilter = TICKET_STATUSES.some(
         (item) => item.value === statusParam
     )
-        ? statusParam as TicketStatus
+        ? statusParam as TicketStatusFilter
         : "all";
 
-    const priority: TicketPriority = TICKET_PRIORITIES.some(
+    const priority: TicketPriorityFilter = TICKET_PRIORITIES.some(
         (item) => item.value === priorityParam
     )
-        ? priorityParam as TicketPriority
+        ? priorityParam as TicketPriorityFilter
         : "all";
     const currentPage = Math.max(
         1,

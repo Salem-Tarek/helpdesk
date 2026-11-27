@@ -6,9 +6,10 @@ import { useState } from 'react'
 import FormBuilder from "@/components/shared/form/FormBuilder";
 import type { FormFieldConfig } from "@/components/shared/form/types";
 
-import { createTicket, updateTicket } from "../_services/tickets.service"
-import type { CreateTicketPayload } from "../_types/index"
+import { createTicket, updateTicket } from "../_services/tickets.actions"
+import type { CreateTicketPayload, CreateUpdateTicketFormProps } from "../_types/index"
 import { useToast } from "@/hooks/useToast"
+import type { FieldValues, UseFormReset } from "react-hook-form";
 
 const fields: FormFieldConfig[] = [
     {
@@ -56,28 +57,26 @@ const fields: FormFieldConfig[] = [
             { label: "Medium", value: "medium" },
             { label: "High", value: "high" },
         ],
-        rules: z.any().refine(v => v !== null && v !== undefined, 'please select a periority'),
+        rules: z.enum(["low", "medium", "high"], {
+            error: "Please select a priority",
+        }),
     },
 ];
 
-type CreateUpdateTicketForm = {
-    defaultValues?: any,
-    isEdit?: boolean,
-    id?: string | number
-}
-
-export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = false, id = '' }: CreateUpdateTicketForm) {
+export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = false, id = '' }: CreateUpdateTicketFormProps) {
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
     const { showSuccessToaster, showErrorToaster } = useToast();
 
     async function handleSubmit(
-        data: CreateTicketPayload,
-        { reset }: { reset: (values?: any) => void }
+        data: FieldValues,
+        { reset }: { reset: UseFormReset<FieldValues> }
     ) {
+        const payload = data as CreateTicketPayload;
+
         try {
             setIsLoading(true);
-            const action = isEdit ? updateTicket(id, data) : createTicket(data);
+            const action = isEdit ? updateTicket(id, payload) : createTicket(payload);
             const response = await action;
 
             if (response.data.id) {
@@ -86,7 +85,11 @@ export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = fa
                 router.push(`/tickets/${response.data.id}`);
             }
         } catch (error) {
-            console.error("Failed to create ticket:", error);
+            showErrorToaster(
+                error instanceof Error
+                    ? error.message
+                    : "Something went wrong"
+            );
         }
         finally {
             setIsLoading(false);
@@ -101,6 +104,7 @@ export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = fa
                 defaultValues={defaultValues}
                 isPending={isLoading}
                 onSubmit={handleSubmit}
+                onClickCancel={() => router.push(`/tickets`)}
                 submitLabel={isEdit ? "Update" : "Create"}
             />
         </div>

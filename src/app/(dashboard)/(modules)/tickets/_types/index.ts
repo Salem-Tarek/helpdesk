@@ -1,8 +1,12 @@
-import { ApiResponse, SingleItemApiResponse } from "@/types/api"
+import { ApiResponse, SingleItemApiResponse } from "@/types/api";
 
-export type TicketStatus = "open" | "in_progress" | "closed" | "all";
+// ========================
+// Ticket Entity
+// ========================
 
-export type TicketPriority = "low" | "medium" | "high" | "all";
+export type TicketStatus = "open" | "in_progress" | "closed";
+
+export type TicketPriority = "low" | "medium" | "high";
 
 export type Ticket = {
     id: string;
@@ -18,6 +22,18 @@ export type Ticket = {
     created_at: string;
 };
 
+// ========================
+// Filters
+// ========================
+
+export type TicketStatusFilter = TicketStatus | "all";
+
+export type TicketPriorityFilter = TicketPriority | "all";
+
+// ========================
+// Statistics
+// ========================
+
 export type TicketsStats = {
     total: number;
     open: number;
@@ -25,12 +41,39 @@ export type TicketsStats = {
     closed: number;
 };
 
-export type TicketsResponse = ApiResponse<Ticket>;
-export type TicketResponse = SingleItemApiResponse<Ticket>;
+// ========================
+// Payloads
+// ========================
 
 export type CreateTicketPayload = {
     subject: string;
     description: string;
     customerId: string;
-    priority: "low" | "medium" | "high";
+    priority: TicketPriority;
+};
+
+export type UpdateTicketPayload = Partial<CreateTicketPayload>;
+
+// ========================
+// API Responses
+// ========================
+
+export type TicketsResponse = ApiResponse<Ticket>;
+
+export type TicketResponse = SingleItemApiResponse<Ticket>;
+
+export type TicketMutationResponse = SingleItemApiResponse<Ticket> & {
+    message: string;
+};
+
+// ========================
+// Form Types
+// ========================
+
+export type TicketFormValues = CreateTicketPayload;
+
+export type CreateUpdateTicketFormProps = {
+    defaultValues?: Partial<TicketFormValues>;
+    isEdit?: boolean;
+    id?: string;
 };

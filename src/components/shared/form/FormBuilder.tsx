@@ -30,7 +30,10 @@ type FormBuilderProps = {
     ) => void;
     isPending?: boolean;
     submitLabel?: string;
+    cancelLabel?: string;
     showSubmitBtn?: boolean;
+    showCancelBtn?: boolean;
+    onClickCancel?: () => void
 };
 
 function getFieldSizeClass(size?: number) {
@@ -50,7 +53,10 @@ export default function FormBuilder({
     onSubmit,
     isPending = false,
     submitLabel = "Save",
+    cancelLabel = "Cancel",
     showSubmitBtn = true,
+    showCancelBtn = true,
+    onClickCancel
 }: FormBuilderProps) {
 
     // Build the validation schema from the field configuration
@@ -166,7 +172,6 @@ export default function FormBuilder({
                                     control={control}
                                     render={({ field: controllerField }) => (
                                         <CheckboxGroupField
-                                            name={controllerField.name}
                                             label={field.label}
                                             options={field.options}
                                             hint={field.hint}
@@ -244,9 +249,19 @@ export default function FormBuilder({
                     );
                 })}
             </fieldset>
-
-            {showSubmitBtn && (
-                <div className="flex justify-end mt-4">
+            <div className="flex mt-4 gap-2 justify-end">
+                {showCancelBtn && (
+                    <Button
+                        type="button"
+                        disabled={isPending}
+                        className="px-6"
+                        variant="destructive"
+                        onClick={onClickCancel}
+                    >
+                        {cancelLabel}
+                    </Button>
+                )}
+                {showSubmitBtn && (
                     <Button
                         type="submit"
                         disabled={isPending}
@@ -257,8 +272,8 @@ export default function FormBuilder({
                         )}
                         {submitLabel}
                     </Button>
-                </div>
-            )}
+                )}
+            </div>
         </form>
     );
 }

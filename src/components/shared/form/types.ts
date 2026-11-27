@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from "react";
+// import type { InputHTMLAttributes } from "react";
 import type { z } from "zod";
 
 export type Option = {
@@ -6,10 +6,26 @@ export type Option = {
     label: string;
 };
 
-type NativeInputType = Exclude<
-    NonNullable<InputHTMLAttributes<HTMLInputElement>["type"]>,
-    "checkbox" | "radio" | "file"
->;
+// type NativeInputType = Exclude<
+//     NonNullable<InputHTMLAttributes<HTMLInputElement>["type"]>,
+//     "checkbox" | "radio" | "file"
+// >;
+type NativeInputType =
+    | "text"
+    | "email"
+    | "password"
+    | "number"
+    | "tel"
+    | "url"
+    | "search"
+    | "date"
+    | "time"
+    | "datetime-local"
+    | "month"
+    | "week"
+    | "color"
+    | "range"
+    | "hidden";
 
 type BaseFieldConfig = {
     name: string;
