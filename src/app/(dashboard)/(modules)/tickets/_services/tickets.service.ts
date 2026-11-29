@@ -1,11 +1,11 @@
 import "server-only";
 
 import { fetcher, FetchError } from "@/lib/fetcher";
-import { TicketsResponse, TicketsStats, TicketResponse } from "../_types/index";
+import { TicketsResponse, TicketsStats, TicketResponse, TicketsQueryParams } from "../_types/index";
 import { API_URL } from "@/config/api";
 
-export async function getTickets() {
-    return fetcher<TicketsResponse>(`${API_URL}/tickets`, { cache: "no-store" });
+export async function getTickets(params: TicketsQueryParams, signal?: AbortSignal) {
+    return fetcher<TicketsResponse>(`${API_URL}/tickets`, { params, signal, cache: "no-store" });
 }
 
 export async function getTicket(id: string | number) {

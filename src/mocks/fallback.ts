@@ -11,9 +11,10 @@ export async function handleMockFallback(
     options?: RequestInit
 ): Promise<Response | null> {
     const request = new Request(url, options);
+    const requestId = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
 
     for (const handler of handlers) {
-        const result = await handler.run({ request });
+        const result = await handler.run({ request, requestId });
         if (result?.response) {
             return result.response;
         }

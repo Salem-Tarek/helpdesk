@@ -6,7 +6,7 @@ export async function register() {
         const { server } = await import("./mocks/server");
 
         server.listen({
-            onUnhandledRequest: "bypass",
+            onUnhandledFrame: "bypass",
         });
         console.log("[MSW] Mock server listening on Node.js runtime");
     }

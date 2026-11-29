@@ -2,7 +2,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { PaginationProps } from "@/types/api"
+import { PaginationProps } from "@/types"
 import Link from "next/link";
 import { Plus } from "lucide-react";
 

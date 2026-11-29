@@ -1,4 +1,4 @@
-import { ApiResponse, SingleItemApiResponse } from "@/types/api";
+import { ApiResponse, SingleItemApiResponse, ListQueryParams } from "@/types/index";
 
 // ========================
 // Ticket Entity
@@ -29,6 +29,12 @@ export type Ticket = {
 export type TicketStatusFilter = TicketStatus | "all";
 
 export type TicketPriorityFilter = TicketPriority | "all";
+
+export type TicketsQueryParams = ListQueryParams & {
+    search?: string,
+    status?: TicketStatusFilter,
+    priority?: TicketPriorityFilter,
+}
 
 // ========================
 // Statistics

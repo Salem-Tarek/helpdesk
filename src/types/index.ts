@@ -14,3 +14,8 @@ export type ApiResponse<T> = {
 export type SingleItemApiResponse<T> = {
     data: T;
 }
+
+export type ListQueryParams = {
+    page?: number,
+    limit?: number,
+}

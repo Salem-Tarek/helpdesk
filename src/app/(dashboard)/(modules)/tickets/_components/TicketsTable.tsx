@@ -13,18 +13,20 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
+    SelectLabel,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 
 import GenericTable, {
     type Column,
 } from "@/components/shared/tables/GenericTable";
-import { PaginationProps } from "@/types/api"
+import { PaginationProps } from "@/types"
 
 import type {
     Ticket,
     TicketStatusFilter,
     TicketPriorityFilter,
+    TicketsQueryParams,
 } from "../_types";
 
 import {
@@ -32,10 +34,7 @@ import {
     TICKET_PRIORITIES,
 } from "../_constants";
 
-type TicketsTableProps = {
-    tickets: Ticket[];
-    pagination?: Omit<PaginationProps, "onPageChange">;
-};
+import { useTickets } from '../_hooks/useTickets'
 
 const statusStyles: Record<TicketStatusFilter, string> = {
     open: "border-blue-200 bg-blue-50 text-blue-700",
@@ -119,8 +118,18 @@ const columns: Column<Ticket>[] = [
     },
 ];
 
-export default function TicketsTable({ tickets, pagination }: TicketsTableProps) {
-    const router = useRouter();
+const statusOptions = [
+    { value: "all", label: "Filter by status" },
+    ...TICKET_STATUSES,
+]
+
+const priorityOptions = [
+    { value: "all", label: "Filter by priority" },
+    ...TICKET_PRIORITIES,
+]
+
+export default function TicketsTable() {
+
     const searchParams = useSearchParams();
 
     const search = searchParams.get("search") ?? "";
@@ -130,13 +139,13 @@ export default function TicketsTable({ tickets, pagination }: TicketsTableProps)
     const status: TicketStatusFilter = TICKET_STATUSES.some(
         (item) => item.value === statusParam
     )
-        ? statusParam as TicketStatusFilter
+        ? (statusParam as TicketStatusFilter)
         : "all";
 
     const priority: TicketPriorityFilter = TICKET_PRIORITIES.some(
         (item) => item.value === priorityParam
     )
-        ? priorityParam as TicketPriorityFilter
+        ? (priorityParam as TicketPriorityFilter)
         : "all";
     const currentPage = Math.max(
         1,
@@ -144,6 +153,31 @@ export default function TicketsTable({ tickets, pagination }: TicketsTableProps)
     );
 
     const pageSize = 10;
+
+    const queryParams: TicketsQueryParams = useMemo(() => {
+        const params: TicketsQueryParams = {
+            page: currentPage,
+            limit: pageSize,
+        };
+        if (search.trim()) {
+            params.search = search.trim();
+        }
+        if (status && status !== "all") {
+            params.status = status;
+        }
+        if (priority && priority !== "all") {
+            params.priority = priority;
+        }
+        return params;
+    }, [currentPage, pageSize, search, status, priority]);
+
+    const { data, isFetching, isError, error } = useTickets(queryParams);
+
+    if (isFetching) return <p>Loading...</p>;
+
+    if (isError) return <p>Error loading tickets</p>;
+
+    const tickets: Ticket[] = data?.data ?? [];
 
     function updateSearchParams(
         key: string,
@@ -166,45 +200,15 @@ export default function TicketsTable({ tickets, pagination }: TicketsTableProps)
         const url = queryString ? `/tickets?${queryString}` : "/tickets";
 
         if (replace) {
-            router.replace(url);
+            window.history.replaceState(null, "", url);
         } else {
-            router.push(url);
+            window.history.pushState(null, "", url);
         }
     }
 
-    // Filtering
-    const filteredTickets = useMemo(() => {
-        return tickets.filter((ticket) => {
-            const matchesSearch = [
-                ticket.subject,
-                ticket.description,
-                ticket.customer.name,
-                ticket.customer.email,
-            ]
-                .join(" ")
-                .toLowerCase()
-                .includes(search.trim().toLowerCase());
-
-            const matchesStatus =
-                status === "all" || ticket.status === status;
-
-            const matchesPriority =
-                priority === "all" || ticket.priority === priority;
-
-            return matchesSearch && matchesStatus && matchesPriority;
-        });
-    }, [tickets, search, status, priority]);
-
     // Pagination calculations
-    const totalItems = filteredTickets.length;
-    const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-
-    const paginatedTickets = useMemo(() => {
-        const startIndex = (currentPage - 1) * pageSize;
-        const endIndex = startIndex + pageSize;
-
-        return filteredTickets.slice(startIndex, endIndex);
-    }, [filteredTickets, currentPage]);
+    const totalItems = data?.pagination?.totalItems ?? tickets.length;
+    const totalPages = data?.pagination?.totalPages ?? Math.max(1, Math.ceil(totalItems / pageSize));
 
     // Reset page when filters change
     const handleSearchChange = (value: string) => {
@@ -247,7 +251,7 @@ export default function TicketsTable({ tickets, pagination }: TicketsTableProps)
 
     const handleRemoveFilter = (key: string): void => {
         if (key == 'all_filters') {
-            router.push("/tickets");
+            window.history.pushState(null, "", '/tickets')
         } else {
             updateSearchParams(key, "")
         }
@@ -255,7 +259,7 @@ export default function TicketsTable({ tickets, pagination }: TicketsTableProps)
 
     return (
         <GenericTable
-            data={paginatedTickets}
+            data={tickets}
             columns={columns}
             rowKey={(ticket) => ticket.id}
             emptyMessage="No tickets found."
@@ -274,15 +278,15 @@ export default function TicketsTable({ tickets, pagination }: TicketsTableProps)
                         />
 
                         <Select
+                            items={statusOptions}
                             value={status}
                             onValueChange={handleStatusChange}
                         >
                             <SelectTrigger className="w-full sm:w-44">
-                                <SelectValue placeholder="Filter by status" />
+                                <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="all">All statuses</SelectItem>
-                                {TICKET_STATUSES.map((item) => (
+                                {statusOptions.map((item) => (
                                     <SelectItem key={item.value} value={item.value}>
                                         {item.label}
                                     </SelectItem>
@@ -291,15 +295,15 @@ export default function TicketsTable({ tickets, pagination }: TicketsTableProps)
                         </Select>
 
                         <Select
+                            items={priorityOptions}
                             value={priority}
                             onValueChange={handlePriorityChange}
                         >
                             <SelectTrigger className="w-full sm:w-44">
-                                <SelectValue placeholder="Filter by priority" />
+                                <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="all">All priorities</SelectItem>
-                                {TICKET_PRIORITIES.map((item) => (
+                                {priorityOptions.map((item) => (
                                     <SelectItem key={item.value} value={item.value}>
                                         {item.label}
                                     </SelectItem>
