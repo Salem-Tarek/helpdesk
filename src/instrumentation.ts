@@ -8,6 +8,6 @@ export async function register() {
         server.listen({
             onUnhandledFrame: "bypass",
         });
-        console.log("[MSW] Mock server listening on Node.js runtime");
+        // console.log("[MSW] Mock server listening on Node.js runtime");
     }
 }

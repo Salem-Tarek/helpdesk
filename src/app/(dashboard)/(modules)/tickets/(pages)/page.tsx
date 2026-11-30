@@ -39,17 +39,14 @@ export default async function TicketsPage({
         defaultOptions: {
             queries: {
                 staleTime: 60 * 1000,
+                refetchOnWindowFocus: true
             },
         },
     });
 
-    console.log("[SERVER PAGE] Prefetch starting");
-
     await queryClient.prefetchQuery(
         ticketsQuery(params)
     );
-
-    console.log("[SERVER PAGE] Prefetch completed");
 
     const hydratedState = dehydrate(queryClient);
 

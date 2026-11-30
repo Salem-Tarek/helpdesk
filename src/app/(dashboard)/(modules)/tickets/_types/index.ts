@@ -60,6 +60,8 @@ export type CreateTicketPayload = {
 
 export type UpdateTicketPayload = Partial<CreateTicketPayload>;
 
+export type UpdateTicketServiceParam = { id: number | string, payload: UpdateTicketPayload }
+
 // ========================
 // API Responses
 // ========================
@@ -82,4 +84,9 @@ export type CreateUpdateTicketFormProps = {
     defaultValues?: Partial<TicketFormValues>;
     isEdit?: boolean;
     id?: string;
+};
+
+
+export type TicketColumnsProps = {
+    onDelete: (ticket: Ticket) => void;
 };

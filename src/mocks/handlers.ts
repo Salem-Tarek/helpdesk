@@ -100,6 +100,9 @@ export const handlers = [
             ? filteredTickets.slice(start, start + limit)
             : filteredTickets;
 
+        console.log("MSW get tickets data")
+        console.log(data)
+
         return HttpResponse.json({
             data,
             pagination: {
@@ -140,6 +143,8 @@ export const handlers = [
         };
 
         tickets.unshift(newTicket);
+
+        console.log("POST Tickets:", tickets.length, tickets);
 
         return HttpResponse.json(
             { data: newTicket, message: "Ticket created successfully" },
@@ -189,6 +194,26 @@ export const handlers = [
 
         return HttpResponse.json(
             { data: updatedTicket, message: "Ticket updated successfully" },
+            { status: 200 }
+        );
+    }),
+
+    http.delete("*/tickets/:id", async ({ params }) => {
+        const { id } = params;
+
+        const ticketIndex = tickets.findIndex(ticket => ticket.id === id);
+
+        if (ticketIndex === -1) {
+            return HttpResponse.json(
+                { message: "Ticket not found" },
+                { status: 404 }
+            );
+        }
+
+        tickets.splice(ticketIndex, 1);
+
+        return HttpResponse.json(
+            { message: "Ticket deleted successfully" },
             { status: 200 }
         );
     }),

@@ -4,13 +4,14 @@
 import GenericModal from "./GenericModal";
 import { Button } from "@/components/ui/button";
 import { LoaderCircle } from 'lucide-react';
+import type { ReactNode } from 'react'
 
 type ConfirmModalProps = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onConfirm: () => void;
     modalHeader?: string;
-    message: string;
+    message: string | ReactNode;
     confirmBtnText?: string;
     cancelBtnText?: string;
     isPending?: boolean;

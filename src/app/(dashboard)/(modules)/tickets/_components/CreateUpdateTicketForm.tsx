@@ -2,14 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { useState } from 'react'
 import FormBuilder from "@/components/shared/form/FormBuilder";
 import type { FormFieldConfig } from "@/components/shared/form/types";
 
-import { createTicket, updateTicket } from "../_services/tickets.actions"
-import type { CreateTicketPayload, CreateUpdateTicketFormProps } from "../_types/index"
+import type { CreateTicketPayload, CreateUpdateTicketFormProps, TicketMutationResponse } from "../_types/index"
 import { useToast } from "@/hooks/useToast"
 import type { FieldValues, UseFormReset } from "react-hook-form";
+import { useCreateTicket, useUpdateTicket } from "../_hooks/useTickets"
 
 const fields: FormFieldConfig[] = [
     {
@@ -65,8 +64,9 @@ const fields: FormFieldConfig[] = [
 
 export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = false, id = '' }: CreateUpdateTicketFormProps) {
     const router = useRouter();
-    const [isLoading, setIsLoading] = useState(false);
     const { showSuccessToaster, showErrorToaster } = useToast();
+    const { mutate: createTicket, isPending: isCreating } = useCreateTicket();
+    const { mutate: updateTicket, isPending: isUpdating } = useUpdateTicket();
 
     async function handleSubmit(
         data: FieldValues,
@@ -74,25 +74,22 @@ export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = fa
     ) {
         const payload = data as CreateTicketPayload;
 
-        try {
-            setIsLoading(true);
-            const action = isEdit ? updateTicket(id, payload) : createTicket(payload);
-            const response = await action;
-
-            if (response.data.id) {
+        const options = {
+            onSuccess: (response: TicketMutationResponse) => {
                 showSuccessToaster(response.message)
-                reset();
-                router.push(`/tickets/${response.data.id}`);
+                // reset();
+                // router.push(`/tickets/${response.data.id}`);
+                router.push(`/tickets`);
+            },
+            onError: (error: Error) => {
+                showErrorToaster(error?.message || "Something went wrong")
             }
-        } catch (error) {
-            showErrorToaster(
-                error instanceof Error
-                    ? error.message
-                    : "Something went wrong"
-            );
         }
-        finally {
-            setIsLoading(false);
+
+        if (isEdit) {
+            updateTicket({ id, payload }, options)
+        } else {
+            createTicket(payload, options)
         }
     }
 
@@ -102,7 +99,7 @@ export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = fa
                 id="createTicketForm"
                 fields={fields}
                 defaultValues={defaultValues}
-                isPending={isLoading}
+                isPending={isCreating || isUpdating}
                 onSubmit={handleSubmit}
                 onClickCancel={() => router.push(`/tickets`)}
                 submitLabel={isEdit ? "Update" : "Create"}

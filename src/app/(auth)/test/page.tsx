@@ -33,7 +33,7 @@ export default function Test() {
                 open={open}
                 onOpenChange={setOpen}
                 modalHeader="Delete User"
-                message="Are you sure you want to delete this user?"
+                message={(<p>Are you sure you want to <b className="text-destructive">delete</b> this user ?</p>)}
                 confirmBtnText="Delete"
                 cancelBtnText="Cancel"
                 onConfirm={() => {

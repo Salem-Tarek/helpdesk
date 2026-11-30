@@ -1,11 +1,10 @@
 
 "use client";
 
-import { useMemo } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import Link from "next/link";
 
 import {
     Select,
@@ -13,14 +12,12 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
-    SelectLabel,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 
-import GenericTable, {
-    type Column,
-} from "@/components/shared/tables/GenericTable";
-import { PaginationProps } from "@/types"
+import ConfirmModal from "@/components/shared/ConfirmModal"
+import GenericTable from "@/components/shared/tables/GenericTable";
+import { useToast } from "@/hooks/useToast"
 
 import type {
     Ticket,
@@ -32,91 +29,10 @@ import type {
 import {
     TICKET_STATUSES,
     TICKET_PRIORITIES,
+    getTicketsColumns
 } from "../_constants";
 
-import { useTickets } from '../_hooks/useTickets'
-
-const statusStyles: Record<TicketStatusFilter, string> = {
-    open: "border-blue-200 bg-blue-50 text-blue-700",
-    in_progress: "border-amber-200 bg-amber-50 text-amber-700",
-    closed: "border-green-200 bg-green-50 text-green-700",
-    all: ''
-};
-
-const priorityStyles: Record<TicketPriorityFilter, string> = {
-    low: "border-slate-200 bg-slate-50 text-slate-600",
-    medium: "border-amber-200 bg-amber-50 text-amber-700",
-    high: "border-red-200 bg-red-50 text-red-700",
-    all: ''
-};
-
-const formatLabel = (value: string) =>
-    value.replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
-
-const columns: Column<Ticket>[] = [
-    {
-        key: "subject",
-        header: "Ticket",
-        render: (ticket) => (
-            <div className="max-w-xs">
-                <Link
-                    href={`/tickets/${ticket.id}`}
-                    className="font-medium text-primary hover:underline"
-                >
-                    {ticket.subject}
-                </Link>
-                <p className="mt-1 truncate text-xs text-[#64748B]">
-                    {ticket.description}
-                </p>
-            </div>
-        ),
-    },
-    {
-        key: "customer",
-        header: "Customer",
-        render: (ticket) => (
-            <div>
-                <p className="font-medium text-slate-700">
-                    {ticket.customer.name}
-                </p>
-                <p className="text-xs text-slate-500">
-                    {ticket.customer.email}
-                </p>
-            </div>
-        ),
-    },
-    {
-        key: "priority",
-        header: "Priority",
-        render: (ticket) => (
-            <Badge variant="outline" className={priorityStyles[ticket.priority]}>
-                {formatLabel(ticket.priority)}
-            </Badge>
-        ),
-    },
-    {
-        key: "status",
-        header: "Status",
-        render: (ticket) => (
-            <Badge variant="outline" className={statusStyles[ticket.status]}>
-                {formatLabel(ticket.status)}
-            </Badge>
-        ),
-    },
-    {
-        key: "created_at",
-        header: "Created",
-        render: (ticket) => (
-            <span className="whitespace-nowrap text-sm text-slate-600">
-                {new Intl.DateTimeFormat("en", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                }).format(new Date(ticket.created_at))}
-            </span>
-        ),
-    },
-];
+import { useTickets, useDeleteTicket } from '../_hooks/useTickets'
 
 const statusOptions = [
     { value: "all", label: "Filter by status" },
@@ -131,10 +47,10 @@ const priorityOptions = [
 export default function TicketsTable() {
 
     const searchParams = useSearchParams();
-
     const search = searchParams.get("search") ?? "";
     const statusParam = searchParams.get("status") ?? "all";
     const priorityParam = searchParams.get("priority") ?? "all";
+    const { showSuccessToaster, showErrorToaster } = useToast();
 
     const status: TicketStatusFilter = TICKET_STATUSES.some(
         (item) => item.value === statusParam
@@ -172,10 +88,11 @@ export default function TicketsTable() {
     }, [currentPage, pageSize, search, status, priority]);
 
     const { data, isFetching, isError, error } = useTickets(queryParams);
+    const { mutate: deleteTicket, isPending: isDeleting } = useDeleteTicket();
 
-    if (isFetching) return <p>Loading...</p>;
+    // if (isFetching) return <p>Loading...</p>;
 
-    if (isError) return <p>Error loading tickets</p>;
+    // if (isError) return <p>Error loading tickets</p>;
 
     const tickets: Ticket[] = data?.data ?? [];
 
@@ -257,111 +174,152 @@ export default function TicketsTable() {
         }
     }
 
+    const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
+    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
+    const columns = getTicketsColumns({
+        onDelete: (ticket: Ticket) => {
+            setSelectedTicket(ticket);
+            setIsConfirmOpen(true);
+        },
+    });
+
+    const handleDelete = () => {
+        if (selectedTicket?.id) {
+            deleteTicket(selectedTicket?.id, {
+                onSuccess: (res) => {
+                    setSelectedTicket(null);
+                    setIsConfirmOpen(false);
+                    showSuccessToaster(res.message);
+                },
+                onError: (error) => {
+                    setIsConfirmOpen(false);
+                    showErrorToaster(error?.message)
+                }
+            })
+        }
+    }
+
     return (
-        <GenericTable
-            data={tickets}
-            columns={columns}
-            rowKey={(ticket) => ticket.id}
-            emptyMessage="No tickets found."
-            addBtnText="New Task"
-            addBtnHref="/tickets/create"
-            toolbar={
-                <>
-                    <div className="flex flex-col gap-3 sm:flex-row">
-                        <Input
-                            placeholder="Search tickets..."
-                            value={search}
-                            onChange={(event) =>
-                                handleSearchChange(event.target.value)
-                            }
-                            className="sm:max-w-xs"
-                        />
+        <>
+            <ConfirmModal
+                open={isConfirmOpen}
+                onOpenChange={setIsConfirmOpen}
+                modalHeader="Delete Ticket"
+                isPending={isDeleting}
+                message={(
+                    <p>
+                        Are you sure you want to delete <b className="font-bold text-destructive">{selectedTicket?.subject}</b> ticket ?
+                    </p>
+                )}
+                onConfirm={handleDelete}
+            />
+            <GenericTable
+                data={tickets}
+                columns={columns}
+                rowKey={(ticket) => ticket.id}
+                isLoading={isFetching || isDeleting}
+                emptyMessage="No tickets found."
+                addBtnText="New Task"
+                addBtnHref="/tickets/create"
+                toolbar={
+                    <>
+                        <div className="flex flex-col gap-3 sm:flex-row">
+                            <Input
+                                placeholder="Search tickets..."
+                                value={search}
+                                onChange={(event) =>
+                                    handleSearchChange(event.target.value)
+                                }
+                                className="sm:max-w-xs"
+                            />
 
-                        <Select
-                            items={statusOptions}
-                            value={status}
-                            onValueChange={handleStatusChange}
-                        >
-                            <SelectTrigger className="w-full sm:w-44">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {statusOptions.map((item) => (
-                                    <SelectItem key={item.value} value={item.value}>
-                                        {item.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                            <Select
+                                items={statusOptions}
+                                value={status}
+                                onValueChange={handleStatusChange}
+                            >
+                                <SelectTrigger className="w-full sm:w-44">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {statusOptions.map((item) => (
+                                        <SelectItem key={item.value} value={item.value}>
+                                            {item.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
 
-                        <Select
-                            items={priorityOptions}
-                            value={priority}
-                            onValueChange={handlePriorityChange}
-                        >
-                            <SelectTrigger className="w-full sm:w-44">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {priorityOptions.map((item) => (
-                                    <SelectItem key={item.value} value={item.value}>
-                                        {item.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div className="mt-4">
-                        {activeFilters.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-sm text-slate-500">
-                                    Active filters:
-                                </span>
+                            <Select
+                                items={priorityOptions}
+                                value={priority}
+                                onValueChange={handlePriorityChange}
+                            >
+                                <SelectTrigger className="w-full sm:w-44">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {priorityOptions.map((item) => (
+                                        <SelectItem key={item.value} value={item.value}>
+                                            {item.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="mt-4">
+                            {activeFilters.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="text-sm text-slate-500">
+                                        Active filters:
+                                    </span>
 
-                                {activeFilters.map((filter) => (
+                                    {activeFilters.map((filter) => (
+                                        <Badge
+                                            key={filter.key}
+                                            variant="secondary"
+                                            className="gap-1 py-1"
+                                        >
+                                            {filter.label}
+                                            <button
+                                                type="button"
+                                                aria-label={`Remove ${filter.key} filter`}
+                                                onClick={() => handleRemoveFilter(filter.key)}
+                                                className="cursor-pointer rounded-full hover:bg-primary/20"
+                                            >
+                                                <X className="size-3" />
+                                            </button>
+                                        </Badge>
+                                    ))}
                                     <Badge
-                                        key={filter.key}
-                                        variant="secondary"
+                                        key={'all_filters'}
+                                        variant="destructive"
                                         className="gap-1 py-1"
                                     >
-                                        {filter.label}
+                                        Remove All
                                         <button
                                             type="button"
-                                            aria-label={`Remove ${filter.key} filter`}
-                                            onClick={() => handleRemoveFilter(filter.key)}
-                                            className="cursor-pointer rounded-full hover:bg-primary/20"
+                                            aria-label={`Remove all filter`}
+                                            onClick={() => handleRemoveFilter('all_filters')}
+                                            className="cursor-pointer rounded-full hover:bg-destructive/20"
                                         >
                                             <X className="size-3" />
                                         </button>
                                     </Badge>
-                                ))}
-                                <Badge
-                                    key={'all_filters'}
-                                    variant="destructive"
-                                    className="gap-1 py-1"
-                                >
-                                    Remove All
-                                    <button
-                                        type="button"
-                                        aria-label={`Remove all filter`}
-                                        onClick={() => handleRemoveFilter('all_filters')}
-                                        className="cursor-pointer rounded-full hover:bg-destructive/20"
-                                    >
-                                        <X className="size-3" />
-                                    </button>
-                                </Badge>
-                            </div>
-                        )}
-                    </div>
-                </>
-            }
-            pagination={{
-                page: currentPage,
-                limit: pageSize,
-                totalPages: totalPages,
-                totalItems: totalItems,
-                onPageChange: handlePageChange,
-            }}
-        />
+                                </div>
+                            )}
+                        </div>
+                    </>
+                }
+                pagination={{
+                    page: currentPage,
+                    limit: pageSize,
+                    totalPages: totalPages,
+                    totalItems: totalItems,
+                    onPageChange: handlePageChange,
+                }}
+            />
+        </>
     );
 }

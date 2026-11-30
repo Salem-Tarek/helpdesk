@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { ReactNode } from "react";
@@ -15,6 +14,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton";
 
 export type Column<T> = {
     key: string;
@@ -27,6 +27,8 @@ type GenericTableProps<T> = {
     data: T[];
     columns: Column<T>[];
     rowKey: (row: T) => string | number;
+    isLoading?: boolean;
+    skeletonRows?: number;
     emptyMessage?: string;
     addBtnText?: string;
     addBtnHref?: string;
@@ -38,12 +40,16 @@ export default function GenericTable<T,>({
     data,
     columns,
     rowKey,
+    isLoading = false,
+    skeletonRows,
     emptyMessage = "No data found.",
     addBtnText = "Add New Item",
     addBtnHref = "",
     toolbar,
     pagination,
 }: GenericTableProps<T>) {
+    // Match the page size so the table height stays stable while loading
+    const rowsToShow = skeletonRows ?? pagination?.limit ?? 5;
 
     return (
         <div className="space-y-4">
@@ -66,7 +72,10 @@ export default function GenericTable<T,>({
                 )
             }
 
-            <div className="overflow-x-auto rounded-xl border bg-white">
+            <div
+                className="overflow-x-auto rounded-xl border bg-white"
+                aria-busy={isLoading}
+            >
                 <Table>
                     <TableHeader>
                         <TableRow className="bg-slate-50 hover:bg-slate-50">
@@ -82,7 +91,20 @@ export default function GenericTable<T,>({
                     </TableHeader>
 
                     <TableBody>
-                        {data.length > 0 ? (
+                        {isLoading ? (
+                            Array.from({ length: rowsToShow }).map((_, rowIndex) => (
+                                <TableRow key={`skeleton-${rowIndex}`} className="hover:bg-transparent">
+                                    {columns.map((column) => (
+                                        <TableCell
+                                            key={column.key}
+                                            className={column.className}
+                                        >
+                                            <Skeleton className="h-5 w-full max-w-[160px]" />
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))
+                        ) : data.length > 0 ? (
                             data.map((row) => (
                                 <TableRow
                                     key={rowKey(row)}
@@ -114,21 +136,25 @@ export default function GenericTable<T,>({
 
             {pagination && (
                 <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-                    <p className="text-sm text-slate-500">
-                        {pagination.totalItems === 0
-                            ? "No results"
-                            : `Showing ${Math.min(
-                                (pagination.page - 1) * pagination.limit + 1,
-                                pagination.totalItems
-                            )}–${Math.min(
-                                pagination.page * pagination.limit,
-                                pagination.totalItems
-                            )} of ${pagination.totalItems}`}
-                    </p>
+                    {isLoading ? (
+                        <Skeleton className="h-5 w-40" />
+                    ) : (
+                        <p className="text-sm text-slate-500">
+                            {pagination.totalItems === 0
+                                ? "No results"
+                                : `Showing ${Math.min(
+                                    (pagination.page - 1) * pagination.limit + 1,
+                                    pagination.totalItems
+                                )}–${Math.min(
+                                    pagination.page * pagination.limit,
+                                    pagination.totalItems
+                                )} of ${pagination.totalItems}`}
+                        </p>
+                    )}
 
                     <div className="flex items-center gap-2">
                         <Button
-                            disabled={pagination.page <= 1}
+                            disabled={isLoading || pagination.page <= 1}
                             onClick={() =>
                                 pagination.onPageChange(pagination.page - 1)
                             }
@@ -142,7 +168,7 @@ export default function GenericTable<T,>({
                         </span>
 
                         <Button
-                            disabled={pagination.page >= pagination.totalPages}
+                            disabled={isLoading || pagination.page >= pagination.totalPages}
                             onClick={() =>
                                 pagination.onPageChange(pagination.page + 1)
                             }
