@@ -1,8 +1,8 @@
-
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getTicket } from "../../_services/tickets.service";
 import { notFound } from "next/navigation";
+import TicketActions from "../../_components/TicketActions";
 
 type TicketDetailsProps = {
     params: Promise<{
@@ -10,9 +10,7 @@ type TicketDetailsProps = {
     }>;
 };
 
-export default async function TicketDetails({
-    params,
-}: TicketDetailsProps) {
+export default async function TicketDetails({ params }: TicketDetailsProps) {
     const { id } = await params;
     const ticketResponse = await getTicket(id);
 
@@ -32,18 +30,18 @@ export default async function TicketDetails({
                     <ArrowLeft size={16} />
                     Back to Tickets
                 </Link>
-
-                <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex justify-end items-center gap-2 mb-4">
+                    <TicketActions ticket={{ id: ticket.id, subject: ticket.subject }} />
+                </div>
+                <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold">
-                            {ticket.subject}
-                        </h1>
+                        <h1 className="text-2xl font-bold">{ticket.subject}</h1>
                         <p className="mt-1 text-sm text-muted-foreground">
                             Ticket #{ticket.id}
                         </p>
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-700">
                             {ticket.status.replace("_", " ")}
                         </span>
