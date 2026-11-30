@@ -23,7 +23,7 @@ export async function fetcher<T>(
     // Support both absolute URLs and relative endpoints
     let url = urlOrEndpoint;
     if (!url.startsWith("http://") && !url.startsWith("https://")) {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "https://helpdesk-api.local";
+        const baseUrl = process.env.API_URL || "https://helpdesk-api.local";
         url = `${baseUrl.replace(/\/$/, "")}/${urlOrEndpoint.replace(/^\//, "")}`;
     }
 

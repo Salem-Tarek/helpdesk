@@ -46,11 +46,11 @@ const priorityOptions = [
 
 export default function TicketsTable() {
 
+    const { showSuccessToaster, showErrorToaster } = useToast();
     const searchParams = useSearchParams();
     const search = searchParams.get("search") ?? "";
     const statusParam = searchParams.get("status") ?? "all";
     const priorityParam = searchParams.get("priority") ?? "all";
-    const { showSuccessToaster, showErrorToaster } = useToast();
 
     const status: TicketStatusFilter = TICKET_STATUSES.some(
         (item) => item.value === statusParam
@@ -67,8 +67,10 @@ export default function TicketsTable() {
         1,
         Number(searchParams.get("page") ?? "1") || 1
     );
-
-    const pageSize = 10;
+    const pageSize = Math.max(
+        10,
+        Number(searchParams.get("limit") ?? "10") || 10
+    );
 
     const queryParams: TicketsQueryParams = useMemo(() => {
         const params: TicketsQueryParams = {
@@ -88,10 +90,9 @@ export default function TicketsTable() {
     }, [currentPage, pageSize, search, status, priority]);
 
     const { data, isFetching, isError, error } = useTickets(queryParams);
-    const { mutate: deleteTicket, isPending: isDeleting } = useDeleteTicket();
+    const { mutate: deleteTicket, isPending: isDeleting } = useDeleteTicket()
 
-    // if (isFetching) return <p>Loading...</p>;
-
+    // TODO: handle how the error will be shown
     // if (isError) return <p>Error loading tickets</p>;
 
     const tickets: Ticket[] = data?.data ?? [];

@@ -39,6 +39,7 @@ export default async function TicketsPage({
         defaultOptions: {
             queries: {
                 staleTime: 60 * 1000,
+                // TODO: check after integrating with Supabase
                 refetchOnWindowFocus: true
             },
         },
