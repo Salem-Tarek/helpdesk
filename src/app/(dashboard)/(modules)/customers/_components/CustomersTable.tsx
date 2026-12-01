@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -43,7 +43,6 @@ export default function CustomersTable() {
     const searchParams = useSearchParams();
     const search = searchParams.get("search") ?? "";
     const statusParam = searchParams.get("status") ?? "all";
-    const priorityParam = searchParams.get("priority") ?? "all";
 
     const status: CustomerStatusFilter = CUSTOMER_STATUSES.some(
         (item) => item.value === statusParam
@@ -113,11 +112,30 @@ export default function CustomersTable() {
     const totalItems = data?.pagination?.totalItems ?? customers.length;
     const totalPages = data?.pagination?.totalPages ?? Math.max(1, Math.ceil(totalItems / pageSize));
 
+    const [searchInput, setSearchInput] = useState(search);
+    const lastPushedSearchRef = useRef(search);
+
+    useEffect(() => {
+        if (search !== lastPushedSearchRef.current) {
+            lastPushedSearchRef.current = search;
+            setSearchInput(search);
+        }
+    }, [search]);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (searchInput !== search) {
+                lastPushedSearchRef.current = searchInput;
+                updateSearchParams("search", searchInput, true);
+            }
+        }, 400);
+
+        return () => clearTimeout(timer);
+    }, [searchInput, search]);
+
     // Reset page when filters change
     const handleSearchChange = (value: string) => {
-        setTimeout(() => {
-            updateSearchParams("search", value)
-        }, 5000)
+        setSearchInput(value);
     };
 
     const handleStatusChange = (value: string | null) => {
@@ -203,7 +221,7 @@ export default function CustomersTable() {
                         <div className="flex flex-col gap-3 sm:flex-row">
                             <Input
                                 placeholder="Search customer by name, email, phone, company..."
-                                value={search}
+                                value={searchInput}
                                 onChange={(event) =>
                                     handleSearchChange(event.target.value)
                                 }

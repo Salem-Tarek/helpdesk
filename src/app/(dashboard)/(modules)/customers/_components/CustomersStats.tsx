@@ -1,8 +1,8 @@
 
 import {
-    CircleUser,
-    Clock3,
-    CheckCircle2,
+    Users,
+    UserRoundX,
+    UserRoundCheck,
 } from "lucide-react";
 
 import type { CustomersStats as CustomersStatsType } from "../_types";
@@ -17,7 +17,7 @@ export default function CustomersStats({ stats }: CustomersStatsProps) {
             title: "Total Customers",
             value: stats.all,
             description: "All customers",
-            icon: CircleUser,
+            icon: Users,
             iconColor: "text-[#2563EB]",
             iconBg: "bg-[#2563EB]/10",
             accent: "border-l-[#2563EB]",
@@ -26,7 +26,7 @@ export default function CustomersStats({ stats }: CustomersStatsProps) {
             title: "Active Customers",
             value: stats.active,
             description: "Currently active customers",
-            icon: CheckCircle2,
+            icon: UserRoundCheck,
             iconColor: "text-[#16A34A]",
             iconBg: "bg-[#16A34A]/10",
             accent: "border-l-[#16A34A]",
@@ -35,7 +35,7 @@ export default function CustomersStats({ stats }: CustomersStatsProps) {
             title: "Inactive Customers",
             value: stats.inactive,
             description: "Currently inactive customers",
-            icon: Clock3,
+            icon: UserRoundX,
             iconColor: "text-[#D97706]",
             iconBg: "bg-[#D97706]/10",
             accent: "border-l-[#D97706]",

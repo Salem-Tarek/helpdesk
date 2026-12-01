@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -128,9 +128,30 @@ export default function TicketsTable() {
     const totalItems = data?.pagination?.totalItems ?? tickets.length;
     const totalPages = data?.pagination?.totalPages ?? Math.max(1, Math.ceil(totalItems / pageSize));
 
+    const [searchInput, setSearchInput] = useState(search);
+    const lastPushedSearchRef = useRef(search);
+
+    useEffect(() => {
+        if (search !== lastPushedSearchRef.current) {
+            lastPushedSearchRef.current = search;
+            setSearchInput(search);
+        }
+    }, [search]);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (searchInput !== search) {
+                lastPushedSearchRef.current = searchInput;
+                updateSearchParams("search", searchInput, true);
+            }
+        }, 400);
+
+        return () => clearTimeout(timer);
+    }, [searchInput, search]);
+
     // Reset page when filters change
     const handleSearchChange = (value: string) => {
-        updateSearchParams("search", value)
+        setSearchInput(value);
     };
 
     const handleStatusChange = (value: string | null) => {
@@ -228,7 +249,7 @@ export default function TicketsTable() {
                         <div className="flex flex-col gap-3 sm:flex-row">
                             <Input
                                 placeholder="Search tickets..."
-                                value={search}
+                                value={searchInput}
                                 onChange={(event) =>
                                     handleSearchChange(event.target.value)
                                 }
