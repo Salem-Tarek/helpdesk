@@ -69,8 +69,8 @@ export default function CustomerActions({ customer }: CustomerActionsProps) {
                 isPending={isDeleting}
                 message={
                     <p>
-                        Are you sure you want to delete{" "}
-                        <b className="font-bold text-destructive">{selectedItem?.subject}</b>{" "}
+                        Are you sure you want to delete
+                        <b className="font-bold text-destructive">{selectedItem?.name}</b>
                         customer ?
                     </p>
                 }
