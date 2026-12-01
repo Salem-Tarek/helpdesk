@@ -1,4 +1,4 @@
-import type { Ticket } from "@/app/(dashboard)/(modules)/tickets/_types";
+import type { Ticket } from "../_types";
 
 export const tickets: Ticket[] = [
     {

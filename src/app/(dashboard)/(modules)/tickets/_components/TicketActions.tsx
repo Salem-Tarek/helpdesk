@@ -18,16 +18,16 @@ type TicketActionsProps = {
 
 export default function TicketActions({ ticket }: TicketActionsProps) {
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-    const [selectedTicket, setSelectedTicket] = useState<TicketActionsProps["ticket"] | null>(null);
+    const [selectedItem, setSelectedItem] = useState<TicketActionsProps["ticket"] | null>(null);
     const { showSuccessToaster, showErrorToaster } = useToast();
     const router = useRouter()
     const { mutate: deleteTicket, isPending: isDeleting } = useDeleteTicket();
 
     const handleDelete = () => {
-        if (selectedTicket?.id) {
-            deleteTicket(selectedTicket.id, {
+        if (selectedItem?.id) {
+            deleteTicket(selectedItem.id, {
                 onSuccess: (res) => {
-                    setSelectedTicket(null);
+                    setSelectedItem(null);
                     setIsConfirmOpen(false);
                     showSuccessToaster(res.message);
                     router.push("/tickets")
@@ -53,7 +53,7 @@ export default function TicketActions({ ticket }: TicketActionsProps) {
             <Button
                 type="button"
                 onClick={() => {
-                    setSelectedTicket(ticket);
+                    setSelectedItem(ticket);
                     setIsConfirmOpen(true);
                 }}
                 className="inline-flex items-center gap-2 rounded-md bg-destructive px-3 py-1.5 text-sm font-medium text-white hover:bg-destructive/90"
@@ -70,7 +70,7 @@ export default function TicketActions({ ticket }: TicketActionsProps) {
                 message={
                     <p>
                         Are you sure you want to delete{" "}
-                        <b className="font-bold text-destructive">{selectedTicket?.subject}</b>{" "}
+                        <b className="font-bold text-destructive">{selectedItem?.subject}</b>{" "}
                         ticket ?
                     </p>
                 }

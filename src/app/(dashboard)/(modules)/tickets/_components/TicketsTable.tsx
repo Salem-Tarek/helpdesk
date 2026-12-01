@@ -175,21 +175,21 @@ export default function TicketsTable() {
         }
     }
 
-    const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
+    const [selectedItem, setSelectedItem] = useState<Ticket | null>(null);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
     const columns = getTicketsColumns({
         onDelete: (ticket: Ticket) => {
-            setSelectedTicket(ticket);
+            setSelectedItem(ticket);
             setIsConfirmOpen(true);
         },
     });
 
     const handleDelete = () => {
-        if (selectedTicket?.id) {
-            deleteTicket(selectedTicket?.id, {
+        if (selectedItem?.id) {
+            deleteTicket(selectedItem?.id, {
                 onSuccess: (res) => {
-                    setSelectedTicket(null);
+                    setSelectedItem(null);
                     setIsConfirmOpen(false);
                     showSuccessToaster(res.message);
                 },
@@ -210,7 +210,7 @@ export default function TicketsTable() {
                 isPending={isDeleting}
                 message={(
                     <p>
-                        Are you sure you want to delete <b className="font-bold text-destructive">{selectedTicket?.subject}</b> ticket ?
+                        Are you sure you want to delete <b className="font-bold text-destructive">{selectedItem?.subject}</b> ticket ?
                     </p>
                 )}
                 onConfirm={handleDelete}

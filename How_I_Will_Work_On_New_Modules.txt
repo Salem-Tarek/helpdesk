@@ -1,0 +1,65 @@
+فاهمك، والمشكلة مش في إنك بتعمل Copy & Paste، المشكلة إنك مش ماشي بخطوات ثابتة، فبتلاقي نفسك بتتنقل بين الملفات وبتغير حاجات من غير ما تكون عارف إيه اللي خلص وإيه اللي لسه محتاج تعديل.
+
+أنا أقترح نعتمد **Workflow ثابت لكل Module جديد** في المشروع، سواء هتبدأ من الصفر أو هتنسخ Module موجود.
+
+## **الـ Workflow اللي هنمشي عليه**
+
+1. **1. Understand Requirements**
+
+   نحدد الـ features المطلوبة، الـ fields، الـ filters، والصفحات والـ API endpoints.
+2. **2. Prepare Types & Constants**
+
+   أنت تحدد وتكتب الـ Types والـ Constants بناءً على الـ requirements.
+3. **3. Prepare Services & Query Keys**
+
+   تجهز الـ API functions والـ Query Keys والـ Query Options.
+4. **4. Prepare MSW Handlers**
+
+   نجهز الـ mock data والـ handlers ونتأكد إن الـ API شغال.
+5. **5. Build the UI**
+
+   نبدأ بالـ Listing/Table والـ Search والـ Filters والـ Pagination.
+6. **6. Build Forms & Mutations**
+
+   Create وEdit، مع Validation وSuccess/Error handling.
+7. **7. Details & Testing**
+
+   نعمل Details page ونختبر كل الـ flows ونتأكد إن الـ cache بيتحدث صح.
+
+## **طيب لو هتعمل Copy من Module قديم؟**
+
+هنا هنستخدم نفس الـ Workflow، لكن هنضيف خطوة قبل البداية:
+
+**Duplicate → Clean → Adapt**
+
+- **Duplicate:** انسخ الـ Module القديم.
+- **Clean:** احذف أي حاجة مش مطلوبة في الـ Module الجديد، زي Stats أو Priority لو مش محتاجهم.
+- **Adapt:** ابدأ تعدّل كل جزء حسب ترتيب الـ Workflow اللي فوق.
+
+## **إزاي تعرف إنك خلصت كل مرحلة؟**
+
+هنستخدم Checklist بسيطة لكل Module:
+
+**Module progress**
+
+0/8
+
+Requirements واضحة
+
+Types & Constants جاهزة
+
+Services & Query Keys جاهزة
+
+MSW Handlers شغالة
+
+Listing & Filters & Pagination شغالة
+
+Create & Edit شغالين
+
+Details page شغالة
+
+Testing كامل
+
+**اتفاقنا من دلوقتي:** أنا هحدد الـ Requirements وأشرحلك المطلوب في كل مرحلة، وأنت تنفذ وتقرر إيه اللي هتعيد استخدامه وإيه اللي هتكتبه بنفسك. وبعد كل مرحلة تبعتلي شغلك أراجعه قبل ما ننتقل للي بعدها.
+
+بالطريقة دي مش هتكون بتنسخ Module وخلاص؛ هتكون بتبني Module بخطة واضحة، ومع الوقت هتقدر تعمل أجزاء أكبر بنفسك.

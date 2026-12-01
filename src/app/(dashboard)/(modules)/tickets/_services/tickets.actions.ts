@@ -12,7 +12,6 @@ export async function createTicket(payload: CreateTicketPayload) {
         body: JSON.stringify(payload),
     });
 
-    console.log("Create Ticket Action: response", res);
     revalidatePath("/tickets");
 
     return res;
