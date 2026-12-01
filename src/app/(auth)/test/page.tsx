@@ -37,7 +37,6 @@ export default function Test() {
                 confirmBtnText="Delete"
                 cancelBtnText="Cancel"
                 onConfirm={() => {
-                    console.log("Confirmed deletion");
                     setOpen(false);
                 }}
             />

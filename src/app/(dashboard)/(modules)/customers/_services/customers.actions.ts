@@ -5,14 +5,12 @@ import type { CreateCustomerPayload, CustomerMutationResponse, UpdateCustomerSer
 import { revalidatePath } from "next/cache";
 
 export async function createCustomer(payload: CreateCustomerPayload) {
-    console.log("Create Customer Action: started");
 
     const res = await fetcher<CustomerMutationResponse>("/customers", {
         method: "POST",
         body: JSON.stringify(payload),
     });
 
-    console.log("Create Customer Action: response", res);
     revalidatePath("/customers");
 
     return res;

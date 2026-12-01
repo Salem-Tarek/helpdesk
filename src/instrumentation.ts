@@ -4,7 +4,5 @@ export async function register() {
         const { server } = await import("./mocks/server");
 
         server.listen();
-
-        console.log("[MSW] Mock server listening");
     }
 }
