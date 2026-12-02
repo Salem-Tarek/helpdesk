@@ -48,7 +48,7 @@ export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = fa
                 type: "select",
                 placeholder: isFetching ? "Loading customers..." : "Select customer",
                 isRequired: true,
-                disabled: isFetching || isError,
+                disabled: isFetching,
                 size: 1,
                 options: customerOptions,
                 rules: z.any().refine(v => v !== null && v !== undefined, 'please select a customer'),
