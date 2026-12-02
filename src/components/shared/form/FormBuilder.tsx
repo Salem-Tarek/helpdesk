@@ -178,7 +178,6 @@ export default function FormBuilder({
                                             label={field.label}
                                             options={field.options}
                                             hint={field.hint}
-                                            disabled={field.disabled}
                                             error={error}
                                             value={controllerField.value ?? []}
                                             onValueChange={controllerField.onChange}
