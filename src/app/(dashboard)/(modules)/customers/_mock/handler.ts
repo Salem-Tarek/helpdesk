@@ -44,10 +44,13 @@ export const handlers = [
     http.get("*/customers", ({ request }) => {
         const url = new URL(request.url);
 
+        const rawLimit = url.searchParams.get("limit");
+        const isAll = rawLimit?.trim().toLowerCase() === "all";
+
         const hasPagination =
             url.searchParams.has("page") || url.searchParams.has("limit");
         const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
-        const limit = Math.max(1, Number(url.searchParams.get("limit")) || 10);
+        const limit = isAll ? "all" : Math.max(1, Number(rawLimit) || 10);
 
         const search = url.searchParams.get("search")?.trim().toLowerCase();
         const status = url.searchParams.get("status"); // "all" | "active" | "inactive"
@@ -71,11 +74,25 @@ export const handlers = [
         }
 
         const total = filteredCustomers.length;
-        const totalPages = Math.max(1, Math.ceil(total / limit));
 
-        const start = (page - 1) * limit;
+        if (isAll) {
+            return HttpResponse.json({
+                data: filteredCustomers.map(({ id, name }) => ({ id, name })),
+                pagination: {
+                    totalItems: total,
+                    totalPages: 1,
+                    page: 1,
+                    limit,
+                },
+            });
+        }
+
+        const effectiveLimit = limit as number;
+        const totalPages = Math.max(1, Math.ceil(total / effectiveLimit));
+
+        const start = (page - 1) * effectiveLimit;
         const data = hasPagination
-            ? filteredCustomers.slice(start, start + limit)
+            ? filteredCustomers.slice(start, start + effectiveLimit)
             : filteredCustomers;
 
         return HttpResponse.json({

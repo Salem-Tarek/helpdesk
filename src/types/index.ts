@@ -17,5 +17,5 @@ export type SingleItemApiResponse<T> = {
 
 export type ListQueryParams = {
     page?: number,
-    limit?: number,
+    limit?: number | string,
 }

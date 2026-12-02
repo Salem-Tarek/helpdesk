@@ -4,65 +4,75 @@ import { useRouter } from "next/navigation";
 import { z } from "zod";
 import FormBuilder from "@/components/shared/form/FormBuilder";
 import type { FormFieldConfig } from "@/components/shared/form/types";
-
+import { useMemo } from 'react'
 import type { CreateTicketPayload, CreateUpdateTicketFormProps, TicketMutationResponse } from "../_types/index"
 import { useToast } from "@/hooks/useToast"
 import type { FieldValues, UseFormReset } from "react-hook-form";
 import { useCreateTicket, useUpdateTicket } from "../_hooks/useTickets"
-
-const fields: FormFieldConfig[] = [
-    {
-        name: "subject",
-        label: "Subject",
-        type: "text",
-        placeholder: "Enter ticket subject",
-        isRequired: true,
-        size: 2,
-        rules: z.string().min(3, "Subject must be at least 3 characters"),
-    },
-    {
-        name: "description",
-        label: "Description",
-        type: "textarea",
-        placeholder: "Describe the customer's issue...",
-        rows: 6,
-        isRequired: true,
-        size: 2,
-        rules: z.string().min(10, "Description must be at least 10 characters"),
-    },
-    {
-        name: "customerId",
-        label: "Customer",
-        type: "select",
-        placeholder: "Select customer",
-        isRequired: true,
-        size: 1,
-        options: [
-            { label: "Ahmed Mohamed", value: "1" },
-            { label: "Sara Ali", value: "2" },
-            { label: "Omar Hassan", value: "3" },
-        ],
-        rules: z.any().refine(v => v !== null && v !== undefined, 'please select a customer'),
-    },
-    {
-        name: "priority",
-        label: "Priority",
-        type: "select",
-        placeholder: "Select priority",
-        isRequired: true,
-        size: 1,
-        options: [
-            { label: "Low", value: "low" },
-            { label: "Medium", value: "medium" },
-            { label: "High", value: "high" },
-        ],
-        rules: z.enum(["low", "medium", "high"], {
-            error: "Please select a priority",
-        }),
-    },
-];
+import { useCustomers } from "@/app/(dashboard)/(modules)/customers/_hooks/useCustomers"
 
 export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = false, id = '' }: CreateUpdateTicketFormProps) {
+    const { data, isFetching, isError } = useCustomers({
+        limit: 'all'
+    });
+
+    const customerOptions = useMemo(
+        () => data?.data?.map((item) => ({ label: item.name, value: item.id })) ?? [],
+        [data]
+    );
+
+    const fields = useMemo<FormFieldConfig[]>(
+        () => [
+            {
+                name: "subject",
+                label: "Subject",
+                type: "text",
+                placeholder: "Enter ticket subject",
+                isRequired: true,
+                size: 2,
+                rules: z.string().min(3, "Subject must be at least 3 characters"),
+            },
+            {
+                name: "description",
+                label: "Description",
+                type: "textarea",
+                placeholder: "Describe the customer's issue...",
+                rows: 6,
+                isRequired: true,
+                size: 2,
+                rules: z.string().min(10, "Description must be at least 10 characters"),
+            },
+            {
+                name: "customerId",
+                label: "Customer",
+                type: "select",
+                placeholder: isFetching ? "Loading customers..." : "Select customer",
+                isRequired: true,
+                disabled: isFetching || isError,
+                size: 1,
+                options: customerOptions,
+                rules: z.any().refine(v => v !== null && v !== undefined, 'please select a customer'),
+            },
+            {
+                name: "priority",
+                label: "Priority",
+                type: "select",
+                placeholder: "Select priority",
+                isRequired: true,
+                size: 1,
+                options: [
+                    { label: "Low", value: "low" },
+                    { label: "Medium", value: "medium" },
+                    { label: "High", value: "high" },
+                ],
+                rules: z.enum(["low", "medium", "high"], {
+                    error: "Please select a priority",
+                }),
+            },
+        ],
+        [customerOptions, isFetching]
+    )
+
     const router = useRouter();
     const { showSuccessToaster, showErrorToaster } = useToast();
     const { mutate: createTicket, isPending: isCreating } = useCreateTicket();

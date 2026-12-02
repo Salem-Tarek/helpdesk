@@ -85,20 +85,20 @@ export function getTicketsColumns({ onDelete }: TicketColumnsProps): Column<Tick
             ),
         },
         {
-            key: "priority",
-            header: "Priority",
-            render: (ticket: Ticket) => (
-                <Badge variant="outline" className={priorityStyles[ticket.priority]} >
-                    {formatLabel(ticket.priority)}
-                </Badge>
-            ),
-        },
-        {
             key: "status",
             header: "Status",
             render: (ticket: Ticket) => (
                 <Badge variant="outline" className={statusStyles[ticket.status]} >
                     {formatLabel(ticket.status)}
+                </Badge>
+            ),
+        },
+        {
+            key: "priority",
+            header: "Priority",
+            render: (ticket: Ticket) => (
+                <Badge variant="outline" className={priorityStyles[ticket.priority]} >
+                    {formatLabel(ticket.priority)}
                 </Badge>
             ),
         },

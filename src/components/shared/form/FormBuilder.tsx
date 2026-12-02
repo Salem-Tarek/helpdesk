@@ -118,6 +118,7 @@ export default function FormBuilder({
                                     hint={field.hint}
                                     rows={field.rows}
                                     required={field.isRequired}
+                                    disabled={field.disabled}
                                     error={error}
                                     {...register(field.name)}
                                 />
@@ -137,6 +138,7 @@ export default function FormBuilder({
                                             placeholder={field.placeholder}
                                             hint={field.hint}
                                             required={field.isRequired}
+                                            disabled={field.disabled}
                                             error={error}
                                             value={controllerField.value ?? ""}
                                             onValueChange={controllerField.onChange}
@@ -156,6 +158,7 @@ export default function FormBuilder({
                                             name={controllerField.name}
                                             label={field.label}
                                             hint={field.hint}
+                                            disabled={field.disabled}
                                             error={error}
                                             checked={!!controllerField.value}
                                             onCheckedChange={controllerField.onChange}
@@ -175,6 +178,7 @@ export default function FormBuilder({
                                             label={field.label}
                                             options={field.options}
                                             hint={field.hint}
+                                            disabled={field.disabled}
                                             error={error}
                                             value={controllerField.value ?? []}
                                             onValueChange={controllerField.onChange}
@@ -195,6 +199,7 @@ export default function FormBuilder({
                                             label={field.label}
                                             options={field.options}
                                             hint={field.hint}
+                                            disabled={field.disabled}
                                             error={error}
                                             value={controllerField.value ?? ""}
                                             onValueChange={controllerField.onChange}
@@ -214,6 +219,7 @@ export default function FormBuilder({
                                             name={controllerField.name}
                                             label={field.label}
                                             hint={field.hint}
+                                            disabled={field.disabled}
                                             error={error}
                                             checked={!!controllerField.value}
                                             onCheckedChange={controllerField.onChange}
@@ -231,6 +237,7 @@ export default function FormBuilder({
                                     placeholder={field.placeholder}
                                     hint={field.hint}
                                     required={field.isRequired}
+                                    disabled={field.disabled}
                                     error={error}
                                     min={field.min}
                                     max={field.max}
