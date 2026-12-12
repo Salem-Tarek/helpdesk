@@ -74,6 +74,11 @@ type SwitchFieldConfig = BaseFieldConfig & {
     type: "switch";
 };
 
+type fileFieldConfig = BaseFieldConfig & {
+    type: "file";
+    accept: string
+};
+
 export type FormFieldConfig =
     | InputFieldConfig
     | TextareaFieldConfig
@@ -81,4 +86,5 @@ export type FormFieldConfig =
     | CheckboxFieldConfig
     | CheckboxGroupFieldConfig
     | RadioFieldConfig
-    | SwitchFieldConfig;
+    | SwitchFieldConfig
+    | fileFieldConfig;

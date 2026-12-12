@@ -70,8 +70,7 @@ export default function TicketActions({ ticket }: TicketActionsProps) {
                 message={
                     <p>
                         Are you sure you want to delete
-                        <b className="font-bold text-destructive">{selectedItem?.subject}</b>
-                        ticket ?
+                        <b className="font-bold text-destructive"> {selectedItem?.subject} </b> ticket ?
                     </p>
                 }
                 onConfirm={handleDelete}

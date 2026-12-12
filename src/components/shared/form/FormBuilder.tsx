@@ -237,6 +237,7 @@ export default function FormBuilder({
                                     hint={field.hint}
                                     required={field.isRequired}
                                     disabled={field.disabled}
+                                    accept={field.accept}
                                     error={error}
                                     min={field.min}
                                     max={field.max}

@@ -70,7 +70,7 @@ export default function CustomerActions({ customer }: CustomerActionsProps) {
                 message={
                     <p>
                         Are you sure you want to delete
-                        <b className="font-bold text-destructive">{selectedItem?.name}</b>
+                        <b className="font-bold text-destructive"> {selectedItem?.name} </b>
                         customer ?
                     </p>
                 }

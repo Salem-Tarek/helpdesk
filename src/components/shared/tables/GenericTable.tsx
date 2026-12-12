@@ -43,7 +43,7 @@ export default function GenericTable<T,>({
     isLoading = false,
     skeletonRows,
     emptyMessage = "No data found.",
-    addBtnText = "Add New Item",
+    addBtnText = "New Item",
     addBtnHref = "",
     toolbar,
     pagination,
