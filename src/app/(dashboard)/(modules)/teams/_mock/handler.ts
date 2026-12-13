@@ -12,11 +12,11 @@ export const handlers = [
         const all = teams.length;
 
         const active = teams.filter(
-            (agent) => agent.status === "active"
+            (team) => team.status === "active"
         ).length;
 
         const inactive = teams.filter(
-            (agent) => agent.status === "inactive"
+            (team) => team.status === "inactive"
         ).length;
 
         return HttpResponse.json({
@@ -26,19 +26,19 @@ export const handlers = [
         });
     }),
 
-    http.get("*/agent/:id", ({ params }) => {
+    http.get("*/team/:id", ({ params }) => {
         const { id } = params;
 
-        const agent = teams.find((c) => String(c.id) === String(id));
+        const team = teams.find((c) => String(c.id) === String(id));
 
-        if (!agent) {
+        if (!team) {
             return HttpResponse.json(
                 { message: `Team with id "${id}" not found` },
                 { status: 404 }
             );
         }
 
-        return HttpResponse.json({ data: agent });
+        return HttpResponse.json({ data: team });
     }),
 
     http.get("*/teams", ({ request }) => {
@@ -60,22 +60,22 @@ export const handlers = [
 
         if (search) {
             filteredteams = filteredteams.filter(
-                (agent) =>
-                    agent.name.toLowerCase().includes(search) ||
-                    agent.description.toLowerCase().includes(search) ||
-                    agent.category?.toLowerCase().includes(search)
+                (team) =>
+                    team.name.toLowerCase().includes(search) ||
+                    team.description.toLowerCase().includes(search) ||
+                    team.category?.toLowerCase().includes(search)
             );
         }
 
         if (status && status !== "all") {
             filteredteams = filteredteams.filter(
-                (agent) => agent.status === status
+                (team) => team.status === status
             );
         }
 
         if (category && category !== "all") {
             filteredteams = filteredteams.filter(
-                (agent) => agent.category === category
+                (team) => team.category === category
             );
         }
 
@@ -119,7 +119,7 @@ export const handlers = [
             name: body.name,
             description: body.description,
             // TODO: convert it to be real number
-            agentsCount: 2,
+            teams: body.teams ?? [],
             category: body.category,
             status: body.status ?? "active",
             created_at: new Date().toISOString(),
@@ -137,25 +137,25 @@ export const handlers = [
         const body = (await request.json()) as UpdateTeamPayload;
         const { id } = params;
 
-        const agentIndex = teams.findIndex(
-            (agent) => String(agent.id) === String(id)
+        const teamIndex = teams.findIndex(
+            (team) => String(team.id) === String(id)
         );
 
-        if (agentIndex === -1) {
+        if (teamIndex === -1) {
             return HttpResponse.json(
                 { message: "Team not found" },
                 { status: 404 }
             );
         }
 
-        const existingTeam = teams[agentIndex];
+        const existingTeam = teams[teamIndex];
 
         const updatedTeam: Team = {
             ...existingTeam,
             ...body,
         };
 
-        teams[agentIndex] = updatedTeam;
+        teams[teamIndex] = updatedTeam;
 
         return HttpResponse.json(
             { data: updatedTeam, message: "Team updated successfully" },
@@ -166,18 +166,18 @@ export const handlers = [
     http.delete("*/teams/:id", async ({ params }) => {
         const { id } = params;
 
-        const agentIndex = teams.findIndex(
-            (agent) => String(agent.id) === String(id)
+        const teamIndex = teams.findIndex(
+            (team) => String(team.id) === String(id)
         );
 
-        if (agentIndex === -1) {
+        if (teamIndex === -1) {
             return HttpResponse.json(
                 { message: "Team not found" },
                 { status: 404 }
             );
         }
 
-        teams.splice(agentIndex, 1);
+        teams.splice(teamIndex, 1);
 
         return HttpResponse.json(
             { message: "Team deleted successfully" },

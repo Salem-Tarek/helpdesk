@@ -9,6 +9,7 @@ import type { CreateCustomerPayload, CreateUpdateCustomerFormProps, CustomerMuta
 import { useToast } from "@/hooks/useToast"
 import type { FieldValues, UseFormReset } from "react-hook-form";
 import { useCreateCustomer, useUpdateCustomer } from "../_hooks/useCustomers"
+import { CUSTOMER_STATUSES } from "../_constants";
 
 const fields: FormFieldConfig[] = [
     {
@@ -46,6 +47,17 @@ const fields: FormFieldConfig[] = [
         isRequired: true,
         // size: 1,
         rules: z.string().min(1, "Company is required"),
+    },
+    {
+        name: "status",
+        label: "Status",
+        type: "select",
+        placeholder: "Select status",
+        isRequired: true,
+        options: CUSTOMER_STATUSES,
+        rules: z.enum(["active", "inactive"], {
+            error: "Please select a status",
+        }),
     },
 ];
 

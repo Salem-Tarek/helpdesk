@@ -22,7 +22,7 @@ type SelectOption = {
 };
 
 type SelectFieldProps = Omit<
-    React.ComponentProps<typeof Select>,
+    React.ComponentProps<typeof Select<string, boolean>>,
     "children"
 > & {
     label: string;
@@ -67,7 +67,7 @@ function SelectField({
                     <SelectValue placeholder={placeholder} />
                 </SelectTrigger>
 
-                <SelectContent>
+                <SelectContent alignItemWithTrigger={false}>
                     {options.map((option) => (
                         <SelectItem key={option.value} value={option.value}>
                             {option.label}

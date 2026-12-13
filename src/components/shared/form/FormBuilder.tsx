@@ -139,8 +139,9 @@ export default function FormBuilder({
                                             hint={field.hint}
                                             required={field.isRequired}
                                             disabled={field.disabled}
+                                            isMultiple={field.isMultiple}
                                             error={error}
-                                            value={controllerField.value ?? ""}
+                                            value={controllerField.value ?? (field.isMultiple ? [] : "")}
                                             onValueChange={controllerField.onChange}
                                         />
                                     )}

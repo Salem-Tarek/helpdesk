@@ -13,7 +13,8 @@ export type Team = {
     name: string;
     description: string;
     category: TeamCategory;
-    agentsCount: number;
+    agents: string[];
+    // agentsCount: number;
     status: TeamStatus;
     created_at: string;
 }
@@ -40,6 +41,7 @@ export type TeamResponse = SingleItemApiResponse<Team>
 export type CreateTeamPayload = {
     name: string;
     description: string;
+    agents: string[];
     category: TeamCategory;
     status: TeamStatus;
     created_at: string;

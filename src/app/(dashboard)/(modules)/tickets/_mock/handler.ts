@@ -145,7 +145,7 @@ export const handlers = [
             id: String(Date.now()),
             subject: body.subject,
             description: body.description,
-            status: "open",
+            status: body.status ?? "open",
             priority: body.priority,
             customer: {
                 id: body.customerId,

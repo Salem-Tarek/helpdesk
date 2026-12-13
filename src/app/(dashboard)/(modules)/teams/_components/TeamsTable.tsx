@@ -248,7 +248,7 @@ export default function TeamsTable() {
                     <>
                         <div className="flex flex-col gap-3 sm:flex-row">
                             <Input
-                                placeholder="Search agent by name, status, category ..."
+                                placeholder="Search team by name, category ..."
                                 value={searchInput}
                                 onChange={(event) =>
                                     handleSearchChange(event.target.value)

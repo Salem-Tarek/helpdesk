@@ -9,7 +9,7 @@ import type { CreateAgentPayload, CreateUpdateAgentFormProps, AgentMutationRespo
 import { useToast } from "@/hooks/useToast"
 import type { FieldValues, UseFormReset } from "react-hook-form";
 import { useCreateAgent, useUpdateAgent } from "../_hooks/useAgents"
-import { AGENT_ROLES } from "../_constants";
+import { AGENT_ROLES, AGENT_STATUSES } from "../_constants";
 
 const fields: FormFieldConfig[] = [
     {
@@ -51,9 +51,21 @@ const fields: FormFieldConfig[] = [
         name: "role",
         label: "Role",
         type: "select",
+        placeholder: "Select role",
         options: AGENT_ROLES,
         isRequired: true,
         rules: z.any().refine(v => v !== null && v !== undefined, 'please select a role'),
+    },
+    {
+        name: "status",
+        label: "Status",
+        type: "select",
+        placeholder: "Select status",
+        options: AGENT_STATUSES,
+        isRequired: true,
+        rules: z.enum(["active", "inactive"], {
+            error: "Please select a status",
+        }),
     },
 ];
 

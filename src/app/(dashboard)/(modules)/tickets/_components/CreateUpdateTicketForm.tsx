@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/useToast"
 import type { FieldValues, UseFormReset } from "react-hook-form";
 import { useCreateTicket, useUpdateTicket } from "../_hooks/useTickets"
 import { useCustomers } from "@/app/(dashboard)/(modules)/customers/_hooks/useCustomers"
+import { TICKET_STATUSES } from "../_constants";
 
 export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = false, id = '' }: CreateUpdateTicketFormProps) {
     const { data, isFetching, isError } = useCustomers({
@@ -67,6 +68,18 @@ export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = fa
                 ],
                 rules: z.enum(["low", "medium", "high"], {
                     error: "Please select a priority",
+                }),
+            },
+            {
+                name: "status",
+                label: "Status",
+                type: "select",
+                placeholder: "Select status",
+                isRequired: true,
+                // size: 1,
+                options: TICKET_STATUSES,
+                rules: z.enum(["open", "in_progress", "closed"], {
+                    error: "Please select a status",
                 }),
             },
         ],

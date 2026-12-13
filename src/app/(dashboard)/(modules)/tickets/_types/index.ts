@@ -56,6 +56,7 @@ export type CreateTicketPayload = {
     description: string;
     customerId: string;
     priority: TicketPriority;
+    status?: TicketStatus;
 };
 
 export type UpdateTicketPayload = Partial<CreateTicketPayload>;

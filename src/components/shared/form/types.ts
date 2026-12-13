@@ -54,6 +54,7 @@ type TextareaFieldConfig = BaseFieldConfig & {
 type SelectFieldConfig = BaseFieldConfig & {
     type: "select";
     options: Option[];
+    isMultiple?: boolean;
 };
 
 type CheckboxFieldConfig = BaseFieldConfig & {
