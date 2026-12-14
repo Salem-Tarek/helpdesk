@@ -18,6 +18,11 @@ export default async function TeamEdit({ params }: TeamEditProps) {
         notFound();
     }
     const team = teamResponse.data;
+    const agentIds = team.agents.map((agent) => agent?.id).filter(id => !!id);
+    const teamData = {
+        ...team,
+        agents: agentIds
+    }
 
     return (
         <div className="space-y-6">
@@ -34,7 +39,7 @@ export default async function TeamEdit({ params }: TeamEditProps) {
                 </h1>
             </div>
 
-            <CreateUpdateTeamForm id={id} isEdit={true} defaultValues={team} />
+            <CreateUpdateTeamForm id={id} isEdit={true} defaultValues={teamData} />
         </div>
     )
 }

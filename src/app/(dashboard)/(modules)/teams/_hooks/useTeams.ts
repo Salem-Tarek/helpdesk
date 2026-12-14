@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query"
 import type { TeamsQueryParams } from "../_types/index"
 import { teamsQuery } from "../_queries/index"
-import { createTeam, updateTeam, deleteTeam } from '../_services/teams.actions'
+import { createTeam, updateTeam, deleteTeam } from '../_services/teams.client'
 import { queryKeys } from "@/config/constants/index";
 
 export function useTeams(params: TeamsQueryParams) {

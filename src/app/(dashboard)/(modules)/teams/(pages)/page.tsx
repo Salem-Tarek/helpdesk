@@ -1,6 +1,6 @@
 import { QueryClient, dehydrate, HydrationBoundary } from '@tanstack/react-query'
-// import { getTeamsStats } from "../_services/teams.service";
-// import TeamsStats from "../_components/TeamStats";
+import { getTeamsStats } from "../_services/teams.service";
+import TeamsStats from "../_components/TeamsStats";
 import TeamsTable from "../_components/TeamsTable";
 import { teamsQuery } from "../_queries/index"
 
@@ -33,7 +33,7 @@ export default async function TeamsPage({
         ...(category ? { category } : {}),
     };
 
-    // const stats = await getTeamsStats();
+    const stats = await getTeamsStats();
     const queryClient = new QueryClient({
         defaultOptions: {
             queries: {
@@ -65,7 +65,7 @@ export default async function TeamsPage({
                 </div>
 
                 {/* Statistics */}
-                {/* <TeamsStats stats={stats} /> */}
+                <TeamsStats stats={stats} />
 
                 {/* Tickets Table */}
                 <section className="space-y-4">

@@ -8,12 +8,17 @@ export type TeamCategory = 'technical' | 'billing' | 'general' | 'feedback';
 
 export type TeamCategoryFilter = TeamCategory | 'all';
 
+type agentObject = {
+    name: string;
+    id: string;
+}
+
 export type Team = {
     id: string;
     name: string;
     description: string;
     category: TeamCategory;
-    agents: string[];
+    agents: agentObject[];
     // agentsCount: number;
     status: TeamStatus;
     created_at: string;

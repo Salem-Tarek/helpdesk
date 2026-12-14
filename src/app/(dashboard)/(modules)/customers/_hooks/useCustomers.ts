@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query"
 import type { CustomersQueryParams } from "../_types/index"
 import { customersQuery } from "../_queries/index"
-import { createCustomer, updateCustomer, deleteCustomer } from '../_services/customers.actions'
+import { createCustomer, updateCustomer, deleteCustomer } from '../_services/customers.client'
 import { queryKeys } from "@/config/constants/index";
 
 export function useCustomers(params: CustomersQueryParams) {

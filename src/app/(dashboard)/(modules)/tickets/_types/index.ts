@@ -7,6 +7,7 @@ import { ApiResponse, SingleItemApiResponse, ListQueryParams } from "@/types/ind
 export type TicketStatus = "open" | "in_progress" | "closed";
 
 export type TicketPriority = "low" | "medium" | "high";
+export type TicketCategory = 'technical' | 'billing' | 'general' | 'feedback';
 
 export type Ticket = {
     id: string;
@@ -14,6 +15,7 @@ export type Ticket = {
     description: string;
     status: TicketStatus;
     priority: TicketPriority;
+    category: TicketCategory;
     customer: {
         id: string;
         name: string;
@@ -56,12 +58,16 @@ export type CreateTicketPayload = {
     description: string;
     customerId: string;
     priority: TicketPriority;
+    category: TicketCategory;
     status?: TicketStatus;
 };
 
 export type UpdateTicketPayload = Partial<CreateTicketPayload>;
 
-export type UpdateTicketServiceParam = { id: number | string, payload: UpdateTicketPayload }
+export type UpdateTicketServiceParam = {
+    id: number | string,
+    payload: UpdateTicketPayload
+}
 
 // ========================
 // API Responses

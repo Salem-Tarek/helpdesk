@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query"
 import type { TicketsQueryParams } from "../_types/index"
 import { ticketsQuery } from "../_queries/index"
-import { createTicket, updateTicket, deleteTicket } from '../_services/tickets.actions'
+import { createTicket, updateTicket, deleteTicket } from '../_services/tickets.client'
 import { queryKeys } from "@/config/constants/index";
 
 export function useTickets(params: TicketsQueryParams) {

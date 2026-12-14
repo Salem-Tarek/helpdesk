@@ -5,9 +5,9 @@ import type {
     UpdateTeamPayload,
     Team,
 } from "../_types/index";
+import { API_URL } from '@/config/api'
 
 export const handlers = [
-    // Stats: must stay above "*/teams/:id" so "stats" isn't treated as an id
     http.get("*/teams/stats", () => {
         const all = teams.length;
 
@@ -112,14 +112,14 @@ export const handlers = [
         });
     }),
 
-    http.post("*/teams", async ({ request }) => {
+    http.post(`${API_URL}/teams`, async ({ request }) => {
         const body = (await request.json()) as CreateTeamPayload;
         const newTeam: Team = {
             id: String(Date.now()),
             name: body.name,
             description: body.description,
             // TODO: convert it to be real number
-            teams: body.teams ?? [],
+            agents: body.agents ?? [],
             category: body.category,
             status: body.status ?? "active",
             created_at: new Date().toISOString(),
@@ -133,10 +133,11 @@ export const handlers = [
         );
     }),
 
-    http.patch("*/teams/:id", async ({ request, params }) => {
+    http.patch(`${API_URL}/teams/:id`, async ({ request, params }) => {
         const body = (await request.json()) as UpdateTeamPayload;
         const { id } = params;
-
+        console.log("body")
+        console.log(body)
         const teamIndex = teams.findIndex(
             (team) => String(team.id) === String(id)
         );

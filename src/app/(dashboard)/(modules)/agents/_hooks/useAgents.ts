@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query"
 import type { AgentsQueryParams } from "../_types/index"
 import { agentsQuery } from "../_queries/index"
-import { createAgent, updateAgent, deleteAgent } from '../_services/agents.actions'
+import { createAgent, updateAgent, deleteAgent } from '../_services/agents.client'
 import { queryKeys } from "@/config/constants/index";
 
 export function useAgents(params: AgentsQueryParams) {

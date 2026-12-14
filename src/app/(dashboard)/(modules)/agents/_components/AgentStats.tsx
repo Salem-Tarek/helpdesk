@@ -36,9 +36,9 @@ export default function AgentsStats({ stats }: AgentsStatsProps) {
             value: stats.inactive,
             description: "Currently inactive agents",
             icon: UserRoundX,
-            iconColor: "text-[#D97706]",
-            iconBg: "bg-[#D97706]/10",
-            accent: "border-l-[#D97706]",
+            iconColor: "text-destructive",
+            iconBg: "bg-destructive/10",
+            accent: "border-l-destructive",
         },
     ];
 
