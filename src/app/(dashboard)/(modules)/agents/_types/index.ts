@@ -15,6 +15,10 @@ export type Agent = {
     avatar: string | null;
     role: AgentRoles;
     status: AgentStatus;
+    team?: {
+        id: string;
+        name: string;
+    } | null;
     created_at: string;
 }
 
@@ -37,6 +41,7 @@ export type CreateAgentPayload = {
     avatar?: File | null;
     role: AgentRoles;
     status: AgentStatus;
+    teamId?: string | null;
     created_at: string;
 }
 

@@ -21,6 +21,14 @@ export type Ticket = {
         name: string;
         email: string;
     };
+    team?: {
+        id: string;
+        name: string;
+    } | null;
+    agent?: {
+        id: string;
+        name: string;
+    } | null;
     created_at: string;
 };
 
@@ -32,10 +40,13 @@ export type TicketStatusFilter = TicketStatus | "all";
 
 export type TicketPriorityFilter = TicketPriority | "all";
 
+export type TicketCategoryFilter = TicketCategory | "all";
+
 export type TicketsQueryParams = ListQueryParams & {
     search?: string,
     status?: TicketStatusFilter,
     priority?: TicketPriorityFilter,
+    category?: TicketCategoryFilter;
 }
 
 // ========================
@@ -60,6 +71,8 @@ export type CreateTicketPayload = {
     priority: TicketPriority;
     category: TicketCategory;
     status?: TicketStatus;
+    teamId?: string | null;
+    agentId?: string | null;
 };
 
 export type UpdateTicketPayload = Partial<CreateTicketPayload>;

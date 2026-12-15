@@ -2,6 +2,54 @@ import { http, HttpResponse } from "msw";
 import { tickets } from "./data";
 import type { CreateTicketPayload, Ticket } from "../_types/index";
 
+async function resolveTicketRelations(
+    body: Pick<CreateTicketPayload, "customerId" | "teamId" | "agentId">
+) {
+    const [{ customers }, { teams }, { agents }] = await Promise.all([
+        import("@/app/(dashboard)/(modules)/customers/_mock/data"),
+        import("@/app/(dashboard)/(modules)/teams/_mock/data"),
+        import("@/app/(dashboard)/(modules)/agents/_mock/data"),
+    ]);
+
+    const matchedCustomer = customers.find(
+        (customer) => String(customer.id) === String(body.customerId)
+    );
+    const customer = matchedCustomer
+        ? {
+            id: String(matchedCustomer.id),
+            name: matchedCustomer.name,
+            email: matchedCustomer.email,
+        }
+        : {
+            id: String(body.customerId),
+            name: `Customer #${body.customerId}`,
+            email: `customer${body.customerId}@example.com`,
+        };
+
+    const matchedTeam = body.teamId
+        ? teams.find((team) => String(team.id) === String(body.teamId))
+        : null;
+    const team = body.teamId
+        ? {
+            id: String(body.teamId),
+            name: matchedTeam?.name ?? `Team #${body.teamId}`,
+        }
+        : null;
+
+    const matchedAgent = body.agentId
+        ? matchedTeam?.agents.find((agent) => String(agent.id) === String(body.agentId)) ??
+        agents.find((agent) => String(agent.id) === String(body.agentId))
+        : null;
+    const agent = body.agentId
+        ? {
+            id: String(body.agentId),
+            name: matchedAgent?.name ?? `Agent #${body.agentId}`,
+        }
+        : null;
+
+    return { customer, team, agent };
+}
+
 export const handlers = [
     http.get("*/tickets/stats", () => {
         const total = tickets.length;
@@ -69,6 +117,7 @@ export const handlers = [
         const search = url.searchParams.get("search")?.trim().toLowerCase();
         const status = url.searchParams.get("status");
         const priority = url.searchParams.get("priority");
+        const category = url.searchParams.get("category");
 
         let filteredTickets = [...tickets];
 
@@ -91,6 +140,12 @@ export const handlers = [
         if (priority && priority !== "all") {
             filteredTickets = filteredTickets.filter(
                 (ticket) => ticket.priority === priority
+            );
+        }
+
+        if (category && category !== "all") {
+            filteredTickets = filteredTickets.filter(
+                (ticket) => ticket.category === category
             );
         }
 
@@ -129,17 +184,7 @@ export const handlers = [
 
     http.post("*/tickets", async ({ request }) => {
         const body = (await request.json()) as CreateTicketPayload;
-
-        const customerMap: Record<string, { name: string; email: string }> = {
-            "1": { name: "Ahmed Mohamed", email: "ahmed@example.com" },
-            "2": { name: "Sara Ali", email: "sara@example.com" },
-            "3": { name: "Omar Hassan", email: "omar@example.com" },
-        };
-
-        const customerInfo = customerMap[body.customerId] || {
-            name: "Customer #" + body.customerId,
-            email: `customer${body.customerId}@example.com`,
-        };
+        const { customer, team, agent } = await resolveTicketRelations(body);
 
         const newTicket: Ticket = {
             id: String(Date.now()),
@@ -147,11 +192,10 @@ export const handlers = [
             description: body.description,
             status: body.status ?? "open",
             priority: body.priority,
-            customer: {
-                id: body.customerId,
-                name: customerInfo.name,
-                email: customerInfo.email,
-            },
+            category: body.category,
+            customer,
+            team,
+            agent,
             created_at: new Date().toISOString(),
         };
 
@@ -176,29 +220,18 @@ export const handlers = [
             );
         }
 
-        const customerMap: Record<string, { name: string; email: string }> = {
-            "1": { name: "Ahmed Mohamed", email: "ahmed@example.com" },
-            "2": { name: "Sara Ali", email: "sara@example.com" },
-            "3": { name: "Omar Hassan", email: "omar@example.com" },
-        };
-
-        const customerInfo = customerMap[body.customerId] || {
-            name: `Customer #${body.customerId}`,
-            email: `customer${body.customerId}@example.com`,
-        };
-
         const existingTicket = tickets[ticketIndex];
+        const { customer, team, agent } = await resolveTicketRelations(body);
 
         const updatedTicket: Ticket = {
             ...existingTicket,
             subject: body.subject,
             description: body.description,
             priority: body.priority,
-            customer: {
-                id: body.customerId,
-                name: customerInfo.name,
-                email: customerInfo.email,
-            },
+            status: body.status ?? existingTicket.status,
+            customer,
+            team: body.teamId !== undefined ? team : existingTicket.team,
+            agent: body.agentId !== undefined ? agent : existingTicket.agent,
         };
 
         tickets[ticketIndex] = updatedTicket;

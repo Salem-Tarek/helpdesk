@@ -18,6 +18,10 @@ export default async function AgentEdit({ params }: AgentEditProps) {
         notFound();
     }
     const agent = agentResponse.data;
+    const agentData = {
+        ...agent,
+        teamId: agent.team?.id ?? undefined,
+    };
 
     return (
         <div className="space-y-6">
@@ -34,7 +38,7 @@ export default async function AgentEdit({ params }: AgentEditProps) {
                 </h1>
             </div>
 
-            <CreateUpdateAgentForm id={id} isEdit={true} defaultValues={agent} />
+            <CreateUpdateAgentForm id={id} isEdit={true} defaultValues={agentData} />
         </div>
     )
 }

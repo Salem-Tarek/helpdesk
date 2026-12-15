@@ -107,6 +107,10 @@ export const handlers = [
 
     http.post("*/agents", async ({ request }) => {
         const body = (await request.json()) as CreateAgentPayload;
+        const { teams } = await import("@/app/(dashboard)/(modules)/teams/_mock/data");
+        const matchedTeam = body.teamId
+            ? teams.find((team) => String(team.id) === String(body.teamId))
+            : null;
         const newAgent: Agent = {
             id: String(Date.now()),
             name: body.name,
@@ -116,6 +120,12 @@ export const handlers = [
             avatar: body?.avatar || null,
             role: body?.role,
             status: body.status ?? "active",
+            team: body.teamId
+                ? {
+                    id: String(body.teamId),
+                    name: matchedTeam?.name ?? `Team #${body.teamId}`,
+                }
+                : null,
             created_at: new Date().toISOString(),
         };
 
@@ -143,10 +153,24 @@ export const handlers = [
         }
 
         const existingAgent = agents[agentIndex];
+        let nextTeam = existingAgent.team;
+        if ("teamId" in body) {
+            if (body.teamId) {
+                const { teams } = await import("@/app/(dashboard)/(modules)/teams/_mock/data");
+                const matchedTeam = teams.find((team) => String(team.id) === String(body.teamId));
+                nextTeam = {
+                    id: String(body.teamId),
+                    name: matchedTeam?.name ?? `Team #${body.teamId}`,
+                };
+            } else {
+                nextTeam = null;
+            }
+        }
 
         const updatedAgent: Agent = {
             ...existingAgent,
             ...body,
+            team: nextTeam,
         };
 
         agents[agentIndex] = updatedAgent;

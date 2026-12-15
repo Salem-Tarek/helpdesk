@@ -23,12 +23,14 @@ import type {
     Ticket,
     TicketStatusFilter,
     TicketPriorityFilter,
+    TicketCategoryFilter,
     TicketsQueryParams,
 } from "../_types";
 
 import {
     TICKET_STATUSES,
     TICKET_PRIORITIES,
+    TICKET_CATEGORIES,
     getTicketsColumns
 } from "../_constants";
 
@@ -44,6 +46,11 @@ const priorityOptions = [
     ...TICKET_PRIORITIES,
 ]
 
+const categoryOptions = [
+    { value: "all", label: "Filter by category" },
+    ...TICKET_CATEGORIES,
+]
+
 export default function TicketsTable() {
 
     const { showSuccessToaster, showErrorToaster } = useToast();
@@ -51,6 +58,7 @@ export default function TicketsTable() {
     const search = searchParams.get("search") ?? "";
     const statusParam = searchParams.get("status") ?? "all";
     const priorityParam = searchParams.get("priority") ?? "all";
+    const categoryParam = searchParams.get("category") ?? "all";
 
     const status: TicketStatusFilter = TICKET_STATUSES.some(
         (item) => item.value === statusParam
@@ -62,6 +70,11 @@ export default function TicketsTable() {
         (item) => item.value === priorityParam
     )
         ? (priorityParam as TicketPriorityFilter)
+        : "all";
+    const category: TicketCategoryFilter = TICKET_CATEGORIES.some(
+        (item) => item.value === categoryParam
+    )
+        ? (categoryParam as TicketCategoryFilter)
         : "all";
     const currentPage = Math.max(
         1,
@@ -86,8 +99,11 @@ export default function TicketsTable() {
         if (priority && priority !== "all") {
             params.priority = priority;
         }
+        if (category && category !== "all") {
+            params.category = category;
+        }
         return params;
-    }, [currentPage, pageSize, search, status, priority]);
+    }, [currentPage, pageSize, search, status, priority, category]);
 
     const { data, isFetching, isError, error } = useTickets(queryParams);
     const { mutate: deleteTicket, isPending: isDeleting } = useDeleteTicket()
@@ -162,6 +178,10 @@ export default function TicketsTable() {
         updateSearchParams("priority", value ?? "all");
     };
 
+    const handleCategoryChange = (value: string | null) => {
+        updateSearchParams("category", value ?? "all");
+    };
+
     const handlePageChange = (page: number) => {
         updateSearchParams("page", String(page));
     };
@@ -183,6 +203,13 @@ export default function TicketsTable() {
             ? [{
                 key: "priority",
                 label: `Priority: ${TICKET_PRIORITIES.find((item) => item.value === priority)?.label
+                    }`,
+            }]
+            : []),
+        ...(category !== "all"
+            ? [{
+                key: "category",
+                label: `Category: ${TICKET_CATEGORIES.find((item) => item.value === category)?.label
                     }`,
             }]
             : []),
@@ -283,6 +310,22 @@ export default function TicketsTable() {
                                 </SelectTrigger>
                                 <SelectContent>
                                     {priorityOptions.map((item) => (
+                                        <SelectItem key={item.value} value={item.value}>
+                                            {item.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <Select
+                                items={categoryOptions}
+                                value={category}
+                                onValueChange={handleCategoryChange}
+                            >
+                                <SelectTrigger className="w-full sm:w-44">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {categoryOptions.map((item) => (
                                         <SelectItem key={item.value} value={item.value}>
                                             {item.label}
                                         </SelectItem>

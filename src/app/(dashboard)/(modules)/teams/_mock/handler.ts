@@ -83,7 +83,7 @@ export const handlers = [
 
         if (isAll) {
             return HttpResponse.json({
-                data: filteredteams.map(({ id, name }) => ({ id, name })),
+                data: filteredteams.map(({ id, name, agents }) => ({ id, name, agents })),
                 pagination: {
                     totalItems: total,
                     totalPages: 1,

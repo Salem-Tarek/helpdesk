@@ -7,6 +7,7 @@ export const tickets: Ticket[] = [
         description: "I cannot access my account after resetting my password.",
         status: "open",
         priority: "high",
+        category: "technical",
         customer: {
             id: "101",
             name: "Ahmed Hassan",
@@ -20,6 +21,7 @@ export const tickets: Ticket[] = [
         description: "My payment was completed but the order is still pending.",
         status: "in_progress",
         priority: "medium",
+        category: "billing",
         customer: {
             id: "102",
             name: "Sara Mohamed",
@@ -33,6 +35,7 @@ export const tickets: Ticket[] = [
         description: "I get an error when updating my profile information.",
         status: "closed",
         priority: "low",
+        category: "technical",
         customer: {
             id: "103",
             name: "Omar Ali",
@@ -46,6 +49,7 @@ export const tickets: Ticket[] = [
         description: "The dashboard keeps showing a blank screen.",
         status: "open",
         priority: "high",
+        category: "technical",
         customer: {
             id: "104",
             name: "Mona Adel",
@@ -59,6 +63,7 @@ export const tickets: Ticket[] = [
         description: "I want to upgrade my current subscription.",
         status: "in_progress",
         priority: "low",
+        category: "billing",
         customer: {
             id: "105",
             name: "Khaled Samir",
@@ -66,13 +71,13 @@ export const tickets: Ticket[] = [
         },
         created_at: "2026-11-16T11:00:00Z",
     },
-
     {
         id: "6",
         subject: "Request for account upgrade 6",
         description: "I want to upgrade my current subscription.",
         status: "in_progress",
         priority: "low",
+        category: "billing",
         customer: {
             id: "105",
             name: "Khaled Samir",
@@ -86,6 +91,7 @@ export const tickets: Ticket[] = [
         description: "I want to upgrade my current subscription.",
         status: "in_progress",
         priority: "low",
+        category: "billing",
         customer: {
             id: "105",
             name: "Khaled Samir",
@@ -99,6 +105,7 @@ export const tickets: Ticket[] = [
         description: "I want to upgrade my current subscription.",
         status: "in_progress",
         priority: "low",
+        category: "billing",
         customer: {
             id: "105",
             name: "Khaled Samir",
@@ -112,6 +119,7 @@ export const tickets: Ticket[] = [
         description: "I want to upgrade my current subscription.",
         status: "in_progress",
         priority: "low",
+        category: "billing",
         customer: {
             id: "105",
             name: "Khaled Samir",
@@ -125,6 +133,7 @@ export const tickets: Ticket[] = [
         description: "I want to upgrade my current subscription.",
         status: "in_progress",
         priority: "low",
+        category: "billing",
         customer: {
             id: "105",
             name: "Khaled Samir",
@@ -138,6 +147,7 @@ export const tickets: Ticket[] = [
         description: "I want to upgrade my current subscription.",
         status: "in_progress",
         priority: "low",
+        category: "billing",
         customer: {
             id: "105",
             name: "Khaled Samir",
@@ -151,6 +161,7 @@ export const tickets: Ticket[] = [
         description: "I want to upgrade my current subscription.",
         status: "in_progress",
         priority: "low",
+        category: "billing",
         customer: {
             id: "105",
             name: "Khaled Samir",

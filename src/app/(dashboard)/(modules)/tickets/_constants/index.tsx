@@ -28,6 +28,9 @@ const priorityStyles: Record<TicketPriorityFilter, string> = {
     high: "border-red-200 bg-red-50 text-red-700",
     all: ''
 };
+
+export type TicketCategory = 'technical' | 'billing' | 'general' | 'feedback';
+
 export const TICKET_STATUSES: {
     value: TicketStatus;
     label: string;
@@ -46,6 +49,15 @@ export const TICKET_PRIORITIES: {
         { value: "high", label: "High" },
     ];
 
+export const TICKET_CATEGORIES: {
+    value: TicketCategory;
+    label: string;
+}[] = [
+        { value: "general", label: "General" },
+        { value: "technical", label: "Technical" },
+        { value: "billing", label: "Billing" },
+        { value: "feedback", label: "Feedback" },
+    ];
 
 const formatLabel = (value: string) =>
     value.replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
@@ -66,6 +78,17 @@ export function getTicketsColumns({ onDelete }: TicketColumnsProps): Column<Tick
                     </Link>
                     <p className="mt-1 truncate text-xs text-[#64748B]" >
                         {ticket.description}
+                    </p>
+                </div>
+            ),
+        },
+        {
+            key: "category",
+            header: "Category",
+            render: (ticket: Ticket) => (
+                <div>
+                    <p className="font-medium text-slate-700 capitalize" >
+                        {ticket.category || '-'}
                     </p>
                 </div>
             ),

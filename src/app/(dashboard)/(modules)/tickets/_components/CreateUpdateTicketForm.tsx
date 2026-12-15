@@ -4,22 +4,61 @@ import { useRouter } from "next/navigation";
 import { z } from "zod";
 import FormBuilder from "@/components/shared/form/FormBuilder";
 import type { FormFieldConfig } from "@/components/shared/form/types";
-import { useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { CreateTicketPayload, CreateUpdateTicketFormProps, TicketMutationResponse } from "../_types/index"
 import { useToast } from "@/hooks/useToast"
-import type { FieldValues, UseFormReset } from "react-hook-form";
+import type { FieldValues, UseFormReset, UseFormSetValue } from "react-hook-form";
 import { useCreateTicket, useUpdateTicket } from "../_hooks/useTickets"
 import { useCustomers } from "@/app/(dashboard)/(modules)/customers/_hooks/useCustomers"
-import { TICKET_STATUSES } from "../_constants";
+import { useTeams } from "@/app/(dashboard)/(modules)/teams/_hooks/useTeams"
+import { TICKET_CATEGORIES, TICKET_STATUSES } from "../_constants";
 
 export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = false, id = '' }: CreateUpdateTicketFormProps) {
-    const { data, isFetching, isError } = useCustomers({
+    const [selectedTeamId, setSelectedTeamId] = useState<string>(defaultValues.teamId ?? "");
+
+    useEffect(() => {
+        setSelectedTeamId(defaultValues.teamId ?? "");
+    }, [defaultValues.teamId]);
+
+    const { data, isFetching } = useCustomers({
+        limit: 'all'
+    });
+    const { data: teamsData, isFetching: isFetchingTeams } = useTeams({
         limit: 'all'
     });
 
     const customerOptions = useMemo(
         () => data?.data?.map((item) => ({ label: item.name, value: item.id })) ?? [],
         [data]
+    );
+
+    const teamOptions = useMemo(
+        () => teamsData?.data?.map((team) => ({ label: team.name, value: team.id })) ?? [],
+        [teamsData]
+    );
+
+    const selectedTeam = useMemo(
+        () => teamsData?.data?.find((team) => String(team.id) === String(selectedTeamId)),
+        [teamsData, selectedTeamId]
+    );
+
+    const teamAgentOptions = useMemo(
+        () => selectedTeam?.agents?.map((agent) => ({ label: agent.name, value: agent.id })) ?? [],
+        [selectedTeam]
+    );
+
+    const handleValuesChange = useCallback(
+        (
+            values: FieldValues,
+            { name, setValue }: { name?: string; setValue: UseFormSetValue<FieldValues> }
+        ) => {
+            if (name === "teamId") {
+                const nextTeamId = (values.teamId as string) ?? "";
+                setSelectedTeamId(nextTeamId);
+                setValue("agentId", undefined);
+            }
+        },
+        []
     );
 
     const fields = useMemo<FormFieldConfig[]>(
@@ -71,19 +110,57 @@ export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = fa
                 }),
             },
             {
+                name: "teamId",
+                label: "Team",
+                type: "select",
+                placeholder: isFetchingTeams ? "Loading teams..." : "Select team",
+                isRequired: false,
+                disabled: isFetchingTeams,
+                size: 1,
+                options: teamOptions,
+                rules: z.string().optional().nullable(),
+            },
+            {
+                name: "agentId",
+                label: "Agent",
+                type: "select",
+                placeholder: !selectedTeamId
+                    ? "Select a team first"
+                    : teamAgentOptions.length === 0
+                        ? "No agents in this team"
+                        : "Select agent",
+                isRequired: false,
+                disabled: !selectedTeamId || isFetchingTeams || teamAgentOptions.length === 0,
+                size: 1,
+                options: teamAgentOptions,
+                rules: z.string().optional().nullable(),
+            },
+            {
+                name: "category",
+                label: "Category",
+                type: "select",
+                placeholder: "Select category",
+                isRequired: true,
+                size: 1,
+                options: TICKET_CATEGORIES,
+                rules: z.enum(['technical', 'billing', 'general', 'feedback'], {
+                    error: "Please select a category",
+                }),
+            },
+            {
                 name: "status",
                 label: "Status",
                 type: "select",
                 placeholder: "Select status",
                 isRequired: true,
-                // size: 1,
+                size: 1,
                 options: TICKET_STATUSES,
                 rules: z.enum(["open", "in_progress", "closed"], {
                     error: "Please select a status",
                 }),
             },
         ],
-        [customerOptions, isFetching]
+        [customerOptions, isFetching, teamOptions, isFetchingTeams, selectedTeamId, teamAgentOptions]
     )
 
     const router = useRouter();
@@ -124,6 +201,7 @@ export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = fa
                 defaultValues={defaultValues}
                 isPending={isCreating || isUpdating}
                 onSubmit={handleSubmit}
+                onValuesChange={handleValuesChange}
                 onClickCancel={() => router.push(`/tickets`)}
                 submitLabel={isEdit ? "Update" : "Create"}
             />

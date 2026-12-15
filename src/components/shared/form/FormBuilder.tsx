@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useEffect, useMemo } from "react";
-import type { FieldValues, DefaultValues, Resolver, SubmitHandler, UseFormReset } from "react-hook-form";
+import { useEffect, useMemo, useRef } from "react";
+import type { FieldValues, DefaultValues, Resolver, SubmitHandler, UseFormReset, UseFormSetValue } from "react-hook-form";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -33,7 +33,11 @@ type FormBuilderProps = {
     cancelLabel?: string;
     showSubmitBtn?: boolean;
     showCancelBtn?: boolean;
-    onClickCancel?: () => void
+    onClickCancel?: () => void;
+    onValuesChange?: (
+        values: FieldValues,
+        helpers: { name?: string; setValue: UseFormSetValue<FieldValues> }
+    ) => void;
 };
 
 function getFieldSizeClass(size?: number) {
@@ -56,7 +60,8 @@ export default function FormBuilder({
     cancelLabel = "Cancel",
     showSubmitBtn = true,
     showCancelBtn = true,
-    onClickCancel
+    onClickCancel,
+    onValuesChange,
 }: FormBuilderProps) {
 
     // Build the validation schema from the field configuration
@@ -76,15 +81,30 @@ export default function FormBuilder({
         control,
         handleSubmit,
         reset,
+        watch,
+        setValue,
         formState: { errors },
     } = useForm<FieldValues>({
         resolver: zodResolver(schema) as Resolver<FieldValues>,
         defaultValues,
     });
 
-    // Update form values when defaultValues change
+    // Notify parent when form values change (e.g. for dependent fields)
     useEffect(() => {
-        if (defaultValues) {
+        if (!onValuesChange) return;
+        const subscription = watch((values, { name }) => {
+            onValuesChange(values, { name, setValue });
+        });
+        return () => subscription.unsubscribe();
+    }, [watch, setValue, onValuesChange]);
+
+    // Update form values only when defaultValues content actually changes
+    const prevDefaultValuesRef = useRef<string | undefined>(undefined);
+    useEffect(() => {
+        if (!defaultValues) return;
+        const serialized = JSON.stringify(defaultValues);
+        if (serialized !== prevDefaultValuesRef.current) {
+            prevDefaultValuesRef.current = serialized;
             reset(defaultValues);
         }
     }, [defaultValues, reset]);

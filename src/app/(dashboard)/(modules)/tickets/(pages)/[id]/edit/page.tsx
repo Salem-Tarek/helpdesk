@@ -20,7 +20,9 @@ export default async function TicketEdit({ params }: TicketEditProps) {
     const ticket = ticketResponse.data;
     const ticketData = {
         ...ticket,
-        customerId: ticket.customer?.id
+        customerId: ticket.customer?.id,
+        teamId: ticket.team?.id ?? undefined,
+        agentId: ticket.agent?.id ?? undefined,
     }
 
     return (
