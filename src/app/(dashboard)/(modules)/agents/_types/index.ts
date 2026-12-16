@@ -12,7 +12,7 @@ export type Agent = {
     name: string;
     email: string;
     phone: string;
-    avatar: string | null;
+    // avatar: string | null;
     role: AgentRoles;
     status: AgentStatus;
     team?: {
@@ -38,7 +38,7 @@ export type CreateAgentPayload = {
     name: string;
     email: string;
     phone: string;
-    avatar?: File | null;
+    // avatar?: string | null;
     role: AgentRoles;
     status: AgentStatus;
     teamId?: string | null;

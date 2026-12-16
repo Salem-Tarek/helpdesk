@@ -117,7 +117,7 @@ export const handlers = [
             email: body.email,
             phone: body.phone,
             // TODO: convert it to be file so all to be formData
-            avatar: body?.avatar || null,
+            // avatar: body?.avatar || null,
             role: body?.role,
             status: body.status ?? "active",
             team: body.teamId

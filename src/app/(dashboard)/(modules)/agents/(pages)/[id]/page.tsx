@@ -4,7 +4,7 @@ import { getAgent } from "../../_services/agents.service";
 import { notFound } from "next/navigation";
 import AgentActions from "../../_components/AgentActions";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+// import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 type AgentDetailsProps = {
     params: Promise<{
@@ -58,12 +58,12 @@ export default async function AgentDetails({ params }: AgentDetailsProps) {
                 </div>
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="flex items-center gap-4">
-                        <Avatar className="h-16 w-16">
+                        {/* <Avatar className="h-16 w-16">
                             <AvatarImage src={agent.avatar} alt={agent.name} />
                             <AvatarFallback className="text-lg font-semibold">
                                 {getInitials(agent.name)}
                             </AvatarFallback>
-                        </Avatar>
+                        </Avatar> */}
                         <div>
                             <h1 className="text-2xl font-bold">{agent.name}</h1>
                             <p className="mt-1 text-sm text-muted-foreground">

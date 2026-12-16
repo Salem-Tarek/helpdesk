@@ -249,6 +249,35 @@ export default function FormBuilder({
                             );
                             break;
 
+                        case "date":
+                            fieldElement = (
+                                <InputField
+                                    label={field.label}
+                                    type={field.type}
+                                    placeholder={field.placeholder}
+                                    hint={field.hint}
+                                    required={field.isRequired}
+                                    disabled={field.disabled}
+                                    error={error}
+                                    min={field.min}
+                                    max={field.max}
+                                    {...register(field.name)}
+                                />
+                            );
+                        case "file":
+                            fieldElement = (
+                                <InputField
+                                    label={field.label}
+                                    type={field.type}
+                                    placeholder={field.placeholder}
+                                    hint={field.hint}
+                                    required={field.isRequired}
+                                    disabled={field.disabled}
+                                    accept={field.accept}
+                                    error={error}
+                                    {...register(field.name)}
+                                />
+                            );
                         default:
                             fieldElement = (
                                 <InputField
@@ -258,10 +287,7 @@ export default function FormBuilder({
                                     hint={field.hint}
                                     required={field.isRequired}
                                     disabled={field.disabled}
-                                    accept={field.accept}
                                     error={error}
-                                    min={field.min}
-                                    max={field.max}
                                     {...register(field.name)}
                                 />
                             );

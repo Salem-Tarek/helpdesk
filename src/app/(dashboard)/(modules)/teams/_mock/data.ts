@@ -58,7 +58,7 @@ export const teams: Team[] = [
             { id: "12", name: "Tamer Samir" },
         ],
         status: "active",
-        category: "account",
+        category: "billing",
         created_at: "2026-02-15T14:10:00Z",
     },
     {
@@ -72,7 +72,7 @@ export const teams: Team[] = [
             { id: "15", name: "Layla Ashraf" },
         ],
         status: "active",
-        category: "account",
+        category: "billing",
         created_at: "2026-03-01T10:00:00Z",
     },
     {
@@ -93,7 +93,7 @@ export const teams: Team[] = [
             { id: "11", name: "Rana Hany" },
         ],
         status: "active",
-        category: "account",
+        category: "billing",
         created_at: "2026-03-28T09:50:00Z",
     },
     {

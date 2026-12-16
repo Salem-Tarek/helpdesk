@@ -10,11 +10,11 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge";
-import {
-    Avatar,
-    AvatarFallback,
-    AvatarImage,
-} from "@/components/ui/avatar"
+// import {
+//     Avatar,
+//     AvatarFallback,
+//     AvatarImage,
+// } from "@/components/ui/avatar"
 import { MoreHorizontalIcon, Trash, Pencil, Eye } from "lucide-react";
 
 const statusStyles: Record<AgentStatusFilter, string> = {
@@ -57,13 +57,13 @@ export function getAgentsColumns({ onDelete }: AgentColumnsProps): Column<Agent>
                         href={`/agents/${agent.id}`}
                         className="group flex items-center gap-2"
                     >
-                        <Avatar>
+                        {/* <Avatar>
                             <AvatarImage
-                                src={agent.avatar}
+                                src={agent.avatar || ""}
                                 alt="@shadcn"
                             />
                             <AvatarFallback>{agent.name.charAt(0).toUpperCase()}</AvatarFallback>
-                        </Avatar>
+                        </Avatar> */}
                         <span className="font-medium text-primary group-hover:underline">
                             {agent.name}
                         </span>

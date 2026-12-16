@@ -128,7 +128,7 @@ export const handlers = [
         teams.unshift(newTeam);
 
         return HttpResponse.json(
-            { data: newTeam, message: "Team created successfully" },
+            { message: "Team created successfully" },
             { status: 201 }
         );
     }),
@@ -159,7 +159,7 @@ export const handlers = [
         teams[teamIndex] = updatedTeam;
 
         return HttpResponse.json(
-            { data: updatedTeam, message: "Team updated successfully" },
+            { message: "Team updated successfully" },
             { status: 200 }
         );
     }),

@@ -52,14 +52,14 @@ export default function CreateUpdateAgentForm({ defaultValues = {}, isEdit = fal
                 size: 1,
                 rules: z.string().min(1, "Phone is required"),
             },
-            {
-                name: "avatar",
-                label: "Avatar",
-                type: "file",
-                placeholder: "Enter avatar",
-                isRequired: false,
-                accept: "image/*"
-            },
+            // {
+            //     name: "avatar",
+            //     label: "Avatar",
+            //     type: "file",
+            //     placeholder: "Enter avatar",
+            //     isRequired: false,
+            //     accept: "image/*"
+            // },
             {
                 name: "role",
                 label: "Role",

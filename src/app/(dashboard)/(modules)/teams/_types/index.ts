@@ -52,7 +52,7 @@ export type CreateTeamPayload = {
     created_at: string;
 }
 
-export type TeamMutationResponse = SingleItemApiResponse<Team> & {
+export type TeamMutationResponse = {
     message: string
 }
 export type UpdateTeamPayload = Partial<CreateTeamPayload>
