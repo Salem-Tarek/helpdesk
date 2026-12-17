@@ -6,6 +6,12 @@ import type {
     Team,
 } from "../_types/index";
 import { API_URL } from '@/config/api'
+import { agents } from "@/app/(dashboard)/(modules)/agents/_mock/data";
+
+const toAgents = (ids: string[]) =>
+    agents
+        .filter((agent) => ids.includes(String(agent.id)))
+        .map((agent) => ({ id: String(agent.id), name: agent.name }));
 
 export const handlers = [
     http.get("*/teams/stats", () => {
@@ -119,7 +125,8 @@ export const handlers = [
             name: body.name,
             description: body.description,
             // TODO: convert it to be real number
-            agents: body.agents ?? [],
+            // agents: body.agents ?? [],
+            agents: toAgents(body.agents ?? []),
             category: body.category,
             status: body.status ?? "active",
             created_at: new Date().toISOString(),
@@ -136,8 +143,7 @@ export const handlers = [
     http.patch(`${API_URL}/teams/:id`, async ({ request, params }) => {
         const body = (await request.json()) as UpdateTeamPayload;
         const { id } = params;
-        console.log("body")
-        console.log(body)
+
         const teamIndex = teams.findIndex(
             (team) => String(team.id) === String(id)
         );
@@ -154,6 +160,7 @@ export const handlers = [
         const updatedTeam: Team = {
             ...existingTeam,
             ...body,
+            agents: body.agents ? toAgents(body.agents) : existingTeam.agents,
         };
 
         teams[teamIndex] = updatedTeam;
