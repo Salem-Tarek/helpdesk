@@ -264,6 +264,8 @@ export default function FormBuilder({
                                     {...register(field.name)}
                                 />
                             );
+                            break;
+
                         case "file":
                             fieldElement = (
                                 <InputField
@@ -278,6 +280,8 @@ export default function FormBuilder({
                                     {...register(field.name)}
                                 />
                             );
+                            break;
+
                         default:
                             fieldElement = (
                                 <InputField
