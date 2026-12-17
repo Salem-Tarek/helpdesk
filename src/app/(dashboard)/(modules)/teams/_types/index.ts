@@ -8,7 +8,7 @@ export type TeamCategory = 'technical' | 'billing' | 'general' | 'feedback';
 
 export type TeamCategoryFilter = TeamCategory | 'all';
 
-type agentObject = {
+export type agentObject = {
     name: string;
     id: string;
 }

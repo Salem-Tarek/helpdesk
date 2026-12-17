@@ -4,14 +4,27 @@ import type {
     CreateTeamPayload,
     UpdateTeamPayload,
     Team,
+    agentObject,
 } from "../_types/index";
 import { API_URL } from '@/config/api'
-import { agents } from "@/app/(dashboard)/(modules)/agents/_mock/data";
 
-const toAgents = (ids: string[]) =>
-    agents
+// const toAgents = (ids: string[]) =>
+//     agents
+//         .filter((agent) => ids.includes(String(agent.id)))
+//         .map((agent) => ({ id: String(agent.id), name: agent.name }));
+
+const toAgents = async (ids: string[]): Promise<Team["agents"]> => {
+    if (ids.length === 0) return [];
+
+    const res = await fetch(`${API_URL}/agents?limit=all`);
+    if (!res.ok) throw new Error("Failed to fetch agents");
+
+    const { data } = (await res.json()) as { data: agentObject[] };
+
+    return data
         .filter((agent) => ids.includes(String(agent.id)))
         .map((agent) => ({ id: String(agent.id), name: agent.name }));
+};
 
 export const handlers = [
     http.get("*/teams/stats", () => {
@@ -126,7 +139,7 @@ export const handlers = [
             description: body.description,
             // TODO: convert it to be real number
             // agents: body.agents ?? [],
-            agents: toAgents(body.agents ?? []),
+            agents: await toAgents(body.agents ?? []),
             category: body.category,
             status: body.status ?? "active",
             created_at: new Date().toISOString(),
@@ -160,7 +173,7 @@ export const handlers = [
         const updatedTeam: Team = {
             ...existingTeam,
             ...body,
-            agents: body.agents ? toAgents(body.agents) : existingTeam.agents,
+            agents: body.agents ? await toAgents(body.agents) : existingTeam.agents,
         };
 
         teams[teamIndex] = updatedTeam;
