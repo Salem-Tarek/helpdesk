@@ -67,6 +67,16 @@ export default function CreateUpdateTeamForm({ defaultValues = {}, isEdit = fals
                 ],
                 rules: z.any().refine(v => v !== null && v !== undefined, 'please select a status'),
             },
+            {
+                name: "description",
+                label: "Description",
+                type: "textarea",
+                placeholder: "Describe the team",
+                rows: 6,
+                isRequired: true,
+                size: 2,
+                rules: z.string().min(10, "Description must be at least 10 characters"),
+            },
         ],
         [agentOptions, isFetching]
     )

@@ -56,9 +56,16 @@ export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = fa
                 const nextTeamId = (values.teamId as string) ?? "";
                 setSelectedTeamId(nextTeamId);
                 setValue("agentId", undefined);
+
+                const matchedTeam = teamsData?.data?.find(
+                    (team) => String(team.id) === String(nextTeamId)
+                );
+                console.log("matchedTeam")
+                console.log(matchedTeam)
+                setValue("category", matchedTeam?.category ?? undefined);
             }
         },
-        []
+        [teamsData]
     );
 
     const fields = useMemo<FormFieldConfig[]>(
@@ -114,11 +121,11 @@ export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = fa
                 label: "Team",
                 type: "select",
                 placeholder: isFetchingTeams ? "Loading teams..." : "Select team",
-                isRequired: false,
+                isRequired: true,
                 disabled: isFetchingTeams,
                 size: 1,
                 options: teamOptions,
-                rules: z.string().optional().nullable(),
+                rules: z.any().refine(v => v !== null && v !== undefined, 'please select a team'),
             },
             {
                 name: "agentId",
@@ -135,18 +142,19 @@ export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = fa
                 options: teamAgentOptions,
                 rules: z.string().optional().nullable(),
             },
-            {
-                name: "category",
-                label: "Category",
-                type: "select",
-                placeholder: "Select category",
-                isRequired: true,
-                size: 1,
-                options: TICKET_CATEGORIES,
-                rules: z.enum(['technical', 'billing', 'general', 'feedback'], {
-                    error: "Please select a category",
-                }),
-            },
+            // {
+            //     name: "category",
+            //     label: "Category",
+            //     type: "select",
+            //     placeholder: "Select category",
+            //     isRequired: true,
+            //     // disabled: true,
+            //     size: 1,
+            //     options: TICKET_CATEGORIES,
+            //     rules: z.enum(['technical', 'billing', 'general', 'feedback'], {
+            //         error: "Please select a category",
+            //     }),
+            // },
             {
                 name: "status",
                 label: "Status",

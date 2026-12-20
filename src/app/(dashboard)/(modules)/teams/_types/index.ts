@@ -45,7 +45,7 @@ export type TeamResponse = SingleItemApiResponse<Team>
 
 export type CreateTeamPayload = {
     name: string;
-    description: string;
+    description?: string;
     agents: string[];
     category: TeamCategory;
     status: TeamStatus;

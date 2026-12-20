@@ -9,6 +9,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=OmarFarouk",
         role: "admin",
         status: "active",
+        team: { id: "1", name: "Tier 1 Customer Support" },
         created_at: "2026-01-10T08:30:00Z",
     },
     {
@@ -19,6 +20,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=SalmaHassan",
         role: "agent",
         status: "active",
+        team: { id: "2", name: "Technical Escalations" },
         created_at: "2026-01-18T10:15:00Z",
     },
     {
@@ -29,6 +31,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=YoussefMahmoud",
         role: "agent",
         status: "active",
+        team: { id: "4", name: "Onboarding Specialists" },
         created_at: "2026-02-02T09:00:00Z",
     },
     {
@@ -39,6 +42,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=NourAdel",
         role: "agent",
         status: "active",
+        team: { id: "5", name: "VIP Account Care" },
         created_at: "2026-02-14T11:45:00Z",
     },
     {
@@ -49,6 +53,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=MariamSherif",
         role: "admin",
         status: "inactive",
+        team: { id: "3", name: "Billing & Subscriptions" },
         created_at: "2026-02-27T13:20:00Z",
     },
     {
@@ -59,6 +64,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=KarimTarek",
         role: "agent",
         status: "active",
+        team: { id: "7", name: "Security & Compliance Desk" },
         created_at: "2026-03-11T09:50:00Z",
     },
     {
@@ -69,6 +75,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=DinaMostafa",
         role: "agent",
         status: "active",
+        team: { id: "8", name: "Order Fulfillment Support" },
         created_at: "2026-03-25T15:10:00Z",
     },
     {
@@ -79,6 +86,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=HossamIbrahim",
         role: "agent",
         status: "inactive",
+        team: { id: "10", name: "Partner & Reseller Desk" },
         created_at: "2026-04-08T12:00:00Z",
     },
     {
@@ -89,6 +97,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=FaridaKhaled",
         role: "admin",
         status: "active",
+        team: { id: "2", name: "Technical Escalations" },
         created_at: "2026-04-20T08:40:00Z",
     },
     {
@@ -99,6 +108,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=ZiadGamal",
         role: "agent",
         status: "active",
+        team: { id: "11", name: "Feedback & Feature Triage" },
         created_at: "2026-05-05T14:25:00Z",
     },
     {
@@ -109,6 +119,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=RanaHany",
         role: "agent",
         status: "inactive",
+        team: { id: "7", name: "Security & Compliance Desk" },
         created_at: "2026-05-19T10:05:00Z",
     },
     {
@@ -119,6 +130,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=TamerSamir",
         role: "admin",
         status: "active",
+        team: { id: "4", name: "Onboarding Specialists" },
         created_at: "2026-06-03T16:30:00Z",
     },
     {
@@ -129,6 +141,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=HanaWael",
         role: "agent",
         status: "active",
+        team: { id: "14", name: "Retention & Renewals" },
         created_at: "2026-06-17T09:20:00Z",
     },
     {
@@ -139,6 +152,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=SherifMagdy",
         role: "agent",
         status: "inactive",
+        team: { id: "8", name: "Order Fulfillment Support" },
         created_at: "2026-07-01T11:50:00Z",
     },
     {
@@ -149,6 +163,7 @@ export const agents: Agent[] = [
         // avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=LaylaAshraf",
         role: "admin",
         status: "active",
+        team: { id: "13", name: "Arabic Support Desk" },
         created_at: "2026-07-16T13:15:00Z",
     },
 ];

@@ -102,7 +102,7 @@ export const handlers = [
 
         if (isAll) {
             return HttpResponse.json({
-                data: filteredteams.map(({ id, name, agents }) => ({ id, name, agents })),
+                data: filteredteams.map(({ id, name, agents, category }) => ({ id, name, agents, category })),
                 pagination: {
                     totalItems: total,
                     totalPages: 1,
@@ -133,12 +133,23 @@ export const handlers = [
 
     http.post(`${API_URL}/teams`, async ({ request }) => {
         const body = (await request.json()) as CreateTeamPayload;
+
+        // Check for a duplicate name before building anything
+        const isThereTeamWithSameName = teams.some(
+            (team) => team.name.trim().toLowerCase() === body.name.trim().toLowerCase()
+        );
+
+        if (isThereTeamWithSameName) {
+            return HttpResponse.json(
+                { message: `Team with the same name already exists.` },
+                { status: 409 }
+            );
+        }
+
         const newTeam: Team = {
             id: String(Date.now()),
             name: body.name,
-            description: body.description,
-            // TODO: convert it to be real number
-            // agents: body.agents ?? [],
+            description: body.description ?? "",
             agents: await toAgents(body.agents ?? []),
             category: body.category,
             status: body.status ?? "active",

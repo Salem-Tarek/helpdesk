@@ -264,7 +264,7 @@ export default function TeamsTable() {
                                 <SelectTrigger className="w-full sm:w-44">
                                     <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent alignItemWithTrigger={false}>
                                     {statusOptions.map((item) => (
                                         <SelectItem key={item.value} value={item.value}>
                                             {item.label}
@@ -280,7 +280,7 @@ export default function TeamsTable() {
                                 <SelectTrigger className="w-full sm:w-44">
                                     <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent alignItemWithTrigger={false}>
                                     {categriesOptions.map((item) => (
                                         <SelectItem key={item.value} value={item.value}>
                                             {item.label}

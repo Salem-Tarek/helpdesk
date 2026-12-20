@@ -46,7 +46,7 @@ export function getTeamsColumns({ onDelete }: TeamColumnsProps): Column<Team>[] 
             render: (team: Team) => (
                 <div className="max-w-xs" >
                     <Link
-                        href={`/tickets/${team.id}`}
+                        href={`/teams/${team.id}`}
                         className="font-medium text-primary hover:underline"
                     >
                         {team.name}
@@ -121,7 +121,7 @@ export function getTeamsColumns({ onDelete }: TeamColumnsProps): Column<Team>[] 
                         <DropdownMenuItem>
                             <Link
                                 className="flex w-full items-center gap-1"
-                                href={`/tickets/${team.id}/edit`}
+                                href={`/teams/${team.id}/edit`}
                             >
                                 <Pencil />
                                 Edit
@@ -131,7 +131,7 @@ export function getTeamsColumns({ onDelete }: TeamColumnsProps): Column<Team>[] 
                         <DropdownMenuItem>
                             <Link
                                 className="flex w-full items-center gap-1"
-                                href={`/tickets/${team.id}`}
+                                href={`/teams/${team.id}`}
                             >
                                 <Eye />
                                 View
