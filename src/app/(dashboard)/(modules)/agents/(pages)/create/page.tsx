@@ -12,7 +12,7 @@ export default function CreateAgentPage() {
                 </p>
             </div>
 
-            <CreateUpdateAgentForm />
+            <CreateUpdateAgentForm defaultValues={{ status: 'active' }} />
         </div>
     );
 }

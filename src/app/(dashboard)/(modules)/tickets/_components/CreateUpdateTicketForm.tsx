@@ -161,7 +161,7 @@ export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = fa
                 type: "select",
                 placeholder: "Select status",
                 isRequired: true,
-                size: 1,
+                // size: 1,
                 options: TICKET_STATUSES,
                 rules: z.enum(["open", "in_progress", "closed"], {
                     error: "Please select a status",

@@ -12,7 +12,7 @@ export default function CreateCustomerPage() {
                 </p>
             </div>
 
-            <CreateUpdateCustomerForm />
+            <CreateUpdateCustomerForm defaultValues={{ status: 'active' }} />
         </div>
     );
 }

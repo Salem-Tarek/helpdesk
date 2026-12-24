@@ -12,7 +12,7 @@ export default function CreateTeamPage() {
                 </p>
             </div>
 
-            <CreateUpdateTeamForm />
+            <CreateUpdateTeamForm defaultValues={{ status: 'active' }} />
         </div>
     );
 }

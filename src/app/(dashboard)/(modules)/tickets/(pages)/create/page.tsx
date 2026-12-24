@@ -12,7 +12,7 @@ export default function CreateTicketPage() {
                 </p>
             </div>
 
-            <CreateUpdateTicketForm />
+            <CreateUpdateTicketForm defaultValues={{ status: 'open' }} />
         </div>
     );
 }
