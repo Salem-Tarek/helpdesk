@@ -7,12 +7,10 @@ import type { FieldValues } from "react-hook-form";
 import FormBuilder from "@/components/shared/form/FormBuilder";
 import type { FormFieldConfig } from "@/components/shared/form/types";
 import { useAuth } from '../../_hooks/useAuth'
+import type { LoginPayload } from '../../_types'
+import { useToast } from "@/hooks/useToast"
+import { useRouter } from 'next/navigation'
 
-
-type LoginFormValues = {
-    email: string;
-    password: string;
-};
 
 const fields: FormFieldConfig[] = [
     {
@@ -34,19 +32,28 @@ const fields: FormFieldConfig[] = [
     },
 ];
 
-const defaultValues: LoginFormValues = {
+const defaultValues: LoginPayload = {
     email: "",
     password: "",
 };
 
 export default function Login() {
     const { mutate: loginUser, isPending: isSubmitting } = useAuth();
+    const { showSuccessToaster, showErrorToaster } = useToast();
+    const router = useRouter()
 
-    const handleLogin = async (data: FieldValues) => {
-        const payload = data as LoginFormValues;
-        console.log("Login data:");
-        console.log(payload);
-        loginUser(payload);
+    const handleLogin = (data: FieldValues) => {
+        const payload = data as LoginPayload;
+
+        loginUser(payload, {
+            onSuccess: (res) => {
+                showSuccessToaster(res.message);
+                router.push("/tickets")
+            },
+            onError: (error) => {
+                showErrorToaster(error?.message);
+            },
+        });
     };
 
     return (

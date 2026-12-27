@@ -1,22 +1,15 @@
 import { fetcher } from "@/lib/fetcher";
-import { LoginPayload, LoginResponse } from '../_types/index'
+import type { LoginPayload, LoginResponse, AuthUser } from '../_types/index'
 
-export async function login(payload: LoginPayload) {
-    // return fetcher<LoginResponse>("/api/auth/login", {
-    //     method: "POST",
-    //     body: JSON.stringify(payload),
-    // });
-    const response = await fetch("/api/auth/login", {
+export function login(payload: LoginPayload) {
+    return fetcher<LoginResponse>("/api/auth/login", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
         body: JSON.stringify(payload),
     });
+}
 
-    if (!response.ok) {
-        throw new Error("Login failed");
-    }
-
-    return response.json();
+export function getCurrentUser() {
+    return fetcher<AuthUser>("/api/auth/me", {
+        method: "GET",
+    });
 }

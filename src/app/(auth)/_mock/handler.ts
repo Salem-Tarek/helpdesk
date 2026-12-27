@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { agents } from "@/app/(dashboard)/(modules)/agents/_mock/data";
+import { API_URL } from "@/config/api";
 import type { AuthUser, LoginPayload } from "../_types/index";
 
 const SESSION_COOKIE = "mock_session";
@@ -13,7 +14,7 @@ const toAuthUser = ({ id, name, email, role }: AuthUser): AuthUser => ({
 });
 
 export const handlers = [
-    http.post("*/auth/login", async ({ request }) => {
+    http.post(`${API_URL}/auth/login`, async ({ request }) => {
         const body = (await request.json()) as LoginPayload;
 
         const email = body.email?.trim().toLowerCase();
@@ -27,7 +28,7 @@ export const handlers = [
         }
 
         const user = agents.find(
-            (u) => u.email.toLowerCase() === email && password === 'test@123'
+            (u) => u.email.toLowerCase() === email && (password === 'test@123' || password === 'password')
         );
 
         if (!user) {
@@ -38,7 +39,11 @@ export const handlers = [
         }
 
         return HttpResponse.json(
-            { data: toAuthUser(user), message: "Logged in successfully" },
+            {
+                user: toAuthUser(user),
+                token: `${user.id}-${Date.now()}`,
+                message: "Logged in successfully",
+            },
             {
                 status: 200,
                 headers: {
@@ -48,8 +53,16 @@ export const handlers = [
         );
     }),
 
-    http.get("*/auth/me", ({ cookies }) => {
-        const user = agents.find((u) => u.id === cookies[SESSION_COOKIE]);
+    http.get(`${API_URL}/auth/me`, ({ request, cookies }) => {
+        const authHeader = request.headers.get("Authorization");
+        const bearerToken = authHeader?.startsWith("Bearer ")
+            ? authHeader.slice(7).trim()
+            : undefined;
+        console.log("bearerToken")
+        console.log(bearerToken)
+        const userIdFromToken = bearerToken?.split("-")[0];
+        const userId = userIdFromToken || cookies[SESSION_COOKIE];
+        const user = agents.find((u) => u.id === userId);
 
         if (!user) {
             return HttpResponse.json(
@@ -58,10 +71,13 @@ export const handlers = [
             );
         }
 
-        return HttpResponse.json({ data: toAuthUser(user) });
+        return HttpResponse.json({
+            user: toAuthUser(user),
+            message: "Data fetched successfully",
+        });
     }),
 
-    http.post("*/auth/logout", () => {
+    http.post(`${API_URL}/auth/logout`, () => {
         return HttpResponse.json(
             { message: "Logged out successfully" },
             {

@@ -1,4 +1,3 @@
-import { SingleItemApiResponse } from "@/types/index";
 
 export type AuthUser = {
     id: string;
@@ -12,6 +11,13 @@ export type LoginPayload = {
     password: string;
 }
 
-export type LoginResponse = SingleItemApiResponse<AuthUser> & {
-    message: string
-}
+export type LoginBackendResponse = {
+    user: AuthUser;
+    token: string;
+    message?: string;
+};
+
+export type LoginResponse = {
+    user: AuthUser;
+    message: string;
+};

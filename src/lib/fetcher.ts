@@ -20,22 +20,27 @@ export async function fetcher<T>(
 ): Promise<T> {
     const { params, headers, ...restOptions } = options || {};
 
-    // Support both absolute URLs and relative endpoints
+    // Support absolute URLs, Next.js local /api/* routes, and external API endpoints
     let url = urlOrEndpoint;
-    if (!url.startsWith("http://") && !url.startsWith("https://")) {
-        const baseUrl = process.env.API_URL || "";
+    const isLocalApiRoute = url.startsWith("/api/");
+    if (!url.startsWith("http://") && !url.startsWith("https://") && !isLocalApiRoute) {
+        const baseUrl = process.env.API_URL || "https://helpdesk-api.local";
         url = `${baseUrl.replace(/\/$/, "")}/${urlOrEndpoint.replace(/^\//, "")}`;
     }
 
     // Append query params if provided
     if (params) {
-        const parsedUrl = new URL(url);
+        const parsedUrl = isLocalApiRoute || url.startsWith("/")
+            ? new URL(url, "http://localhost")
+            : new URL(url);
         Object.entries(params).forEach(([key, value]) => {
             if (value !== undefined) {
                 parsedUrl.searchParams.set(key, String(value));
             }
         });
-        url = parsedUrl.toString();
+        url = isLocalApiRoute || url.startsWith("/")
+            ? `${parsedUrl.pathname}${parsedUrl.search}`
+            : parsedUrl.toString();
     }
 
     const requestHeaders = {

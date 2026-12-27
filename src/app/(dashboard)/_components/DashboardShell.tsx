@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 import DashboardHeader from "./DashboardHeader";
 import DashboardSidebar from "./DashboardSidebar";
+import { useGetCurrentUser } from "@/app/(auth)/_hooks/useAuth";
+import { Spinner } from "@/components/ui/spinner"
 
 import {
     Sheet,
     SheetContent,
-    SheetTitle,
-    SheetDescription,
 } from "@/components/ui/sheet";
 
 export default function DashboardShell({
@@ -19,6 +20,22 @@ export default function DashboardShell({
 }) {
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
+    const { isPending: isFechingUserData, isError, error } = useGetCurrentUser();
+    const router = useRouter();
+
+    useEffect(() => {
+        if (isError) {
+            router.replace("/login");
+        }
+    }, [isError, router]);
+
+    if (isFechingUserData) {
+        return (
+            <div className="h-screen flex items-center justify-center">
+                <Spinner className="size-8" />
+            </div>
+        )
+    }
 
     return (
         <div className="min-h-screen bg-slate-50">
