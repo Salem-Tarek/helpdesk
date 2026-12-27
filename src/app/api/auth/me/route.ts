@@ -9,10 +9,6 @@ export async function GET() {
         const cookieStore = await cookies();
         const token = cookieStore.get("session")?.value;
 
-        console.log('cookieStore.get("session")')
-        console.log(cookieStore.get("session"))
-        console.log(token)
-
         if (!token) {
             return NextResponse.json(
                 { message: "Unauthorized" },

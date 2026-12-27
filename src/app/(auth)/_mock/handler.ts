@@ -58,8 +58,6 @@ export const handlers = [
         const bearerToken = authHeader?.startsWith("Bearer ")
             ? authHeader.slice(7).trim()
             : undefined;
-        console.log("bearerToken")
-        console.log(bearerToken)
         const userIdFromToken = bearerToken?.split("-")[0];
         const userId = userIdFromToken || cookies[SESSION_COOKIE];
         const user = agents.find((u) => u.id === userId);
