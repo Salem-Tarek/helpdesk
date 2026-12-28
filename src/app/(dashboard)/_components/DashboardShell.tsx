@@ -20,7 +20,7 @@ export default function DashboardShell({
 }) {
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
-    const { isPending: isFechingUserData, isError, error } = useGetCurrentUser();
+    const { isPending: isFechingUserData, isError } = useGetCurrentUser();
     const router = useRouter();
 
     useEffect(() => {

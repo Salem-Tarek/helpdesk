@@ -6,7 +6,7 @@ import type { FieldValues } from "react-hook-form";
 
 import FormBuilder from "@/components/shared/form/FormBuilder";
 import type { FormFieldConfig } from "@/components/shared/form/types";
-import { useAuth } from '../../_hooks/useAuth'
+import { useLogin } from '../../_hooks/useAuth'
 import type { LoginPayload } from '../../_types'
 import { useToast } from "@/hooks/useToast"
 import { useRouter } from 'next/navigation'
@@ -38,7 +38,7 @@ const defaultValues: LoginPayload = {
 };
 
 export default function Login() {
-    const { mutate: loginUser, isPending: isSubmitting } = useAuth();
+    const { mutate: loginUser, isPending: isSubmitting } = useLogin();
     const { showSuccessToaster, showErrorToaster } = useToast();
     const router = useRouter()
 

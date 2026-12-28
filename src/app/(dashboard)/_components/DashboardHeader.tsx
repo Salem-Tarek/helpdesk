@@ -1,7 +1,20 @@
 "use client";
 
-import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { LogOut, Loader2, Menu, PanelLeftClose, PanelLeftOpen, User } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useGetCurrentUser, useLogout } from "@/app/(auth)/_hooks/useAuth";
+import { useToast } from "@/hooks/useToast";
 
 export default function DashboardHeader({
     collapsed,
@@ -12,8 +25,28 @@ export default function DashboardHeader({
     setCollapsed: (value: boolean) => void;
     setMobileOpen: (value: boolean) => void;
 }) {
+    const router = useRouter();
+    const queryClient = useQueryClient();
+    const { data } = useGetCurrentUser();
+    const { mutate: logoutUser, isPending: isLoggingOut } = useLogout();
+    const userName = data?.user.name;
+    const { showSuccessToaster, showErrorToaster } = useToast();
+
+    const handleLogout = () => {
+        logoutUser(undefined, {
+            onSuccess: (res) => {
+                queryClient.clear();
+                showSuccessToaster(res.message);
+                router.replace("/login");
+            },
+            onError: (error) => {
+                showErrorToaster(error.message);
+            },
+        });
+    };
+
     return (
-        <header className="flex h-16 items-center border-b bg-white px-4">
+        <header className="flex items-center border-b bg-white justify-between px-4 py-2">
             {/* Mobile toggle */}
             <Button
                 variant="ghost"
@@ -36,9 +69,36 @@ export default function DashboardHeader({
                 {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
             </Button>
 
-            {/* <div className="ml-3 text-sm font-medium text-slate-600">
-                HelpDesk
-            </div> */}
+            <DropdownMenu>
+                <DropdownMenuTrigger
+                    render={
+                        <Button disabled={isLoggingOut} variant="outline" className="gap-2 px-2!" aria-label="Open account menu">
+                            {isLoggingOut ? <Loader2 className="animate-spin" /> : <User />}
+                            {userName ? (
+                                <span className="max-w-40 truncate">{userName}</span>
+                            ) : null}
+                        </Button>
+                    }
+                />
+                <DropdownMenuContent align="end">
+                    <DropdownMenuItem>
+                        <Link className="flex w-full items-center gap-1 pointer-events-none" href="/profile">
+                            <User />
+                            Profile
+                        </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                        className="cursor-pointer"
+                        variant="destructive"
+                        disabled={isLoggingOut}
+                        onClick={handleLogout}
+                    >
+                        {isLoggingOut ? <Loader2 className="animate-spin" /> : <LogOut />}
+                        Logout
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
         </header>
     );
 }

@@ -21,3 +21,12 @@ export type LoginResponse = {
     user: AuthUser;
     message: string;
 };
+
+export type CurrentUserResponse = {
+    user: AuthUser;
+    message: string;
+};
+
+export type LogoutResponse = {
+    message: string;
+};

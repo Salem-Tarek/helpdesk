@@ -1,9 +1,9 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query"
-import { login, getCurrentUser } from "../_services/auth.client"
+import { login, getCurrentUser, logout } from "../_services/auth.client"
 
-export function useAuth() {
+export function useLogin() {
     return useMutation({
         mutationFn: login,
     });
@@ -15,5 +15,10 @@ export function useGetCurrentUser() {
         queryFn: getCurrentUser,
         retry: false,
     });
+}
 
+export function useLogout() {
+    return useMutation({
+        mutationFn: logout,
+    });
 }
