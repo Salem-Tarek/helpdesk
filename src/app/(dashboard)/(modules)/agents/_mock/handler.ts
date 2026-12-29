@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { agents } from "./data";
+import { requireModuleViewAccess } from "@/mocks/auth";
 import type {
     CreateAgentPayload,
     UpdateAgentPayload,
@@ -8,7 +9,10 @@ import type {
 
 export const handlers = [
     // Stats: must stay above "*/agents/:id" so "stats" isn't treated as an id
-    http.get("*/agents/stats", () => {
+    http.get("*/agents/stats", ({ request }) => {
+        const denied = requireModuleViewAccess(request, "canViewAgents");
+        if (denied) return denied;
+
         const all = agents.length;
 
         const active = agents.filter(
@@ -26,7 +30,10 @@ export const handlers = [
         });
     }),
 
-    http.get("*/agent/:id", ({ params }) => {
+    http.get("*/agent/:id", ({ request, params }) => {
+        const denied = requireModuleViewAccess(request, "canViewAgents");
+        if (denied) return denied;
+
         const { id } = params;
 
         const agent = agents.find((c) => String(c.id) === String(id));
@@ -42,6 +49,9 @@ export const handlers = [
     }),
 
     http.get("*/agents", ({ request }) => {
+        const denied = requireModuleViewAccess(request, "canViewAgents");
+        if (denied) return denied;
+
         const url = new URL(request.url);
 
         const rawLimit = url.searchParams.get("limit");

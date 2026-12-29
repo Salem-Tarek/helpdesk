@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { tickets } from "./data";
 import type { CreateTicketPayload, Ticket } from "../_types/index";
+import { resolveRequestUser } from "@/mocks/auth";
 
 async function resolveTicketRelations(
     body: Pick<CreateTicketPayload, "customerId" | "teamId" | "agentId">
@@ -51,18 +52,26 @@ async function resolveTicketRelations(
 }
 
 export const handlers = [
-    http.get("*/tickets/stats", () => {
-        const total = tickets.length;
+    http.get("*/tickets/stats", ({ request }) => {
+        const currentUser = resolveRequestUser(request);
+        const scopedTickets =
+            currentUser?.role === "agent"
+                ? tickets.filter(
+                    (ticket) => String(ticket.agent?.id) === String(currentUser.id)
+                )
+                : tickets;
 
-        const open = tickets.filter(
+        const total = scopedTickets.length;
+
+        const open = scopedTickets.filter(
             (ticket) => ticket.status === "open"
         ).length;
 
-        const in_progress = tickets.filter(
+        const in_progress = scopedTickets.filter(
             (ticket) => ticket.status === "in_progress"
         ).length;
 
-        const closed = tickets.filter(
+        const closed = scopedTickets.filter(
             (ticket) => ticket.status === "closed"
         ).length;
 
@@ -74,7 +83,7 @@ export const handlers = [
         });
     }),
 
-    http.get("*/ticket/:id", ({ params }) => {
+    http.get("*/ticket/:id", ({ request, params }) => {
         const { id } = params;
 
         const ticket = tickets.find((t) => String(t.id) === String(id));
@@ -86,10 +95,21 @@ export const handlers = [
             );
         }
 
+        const currentUser = resolveRequestUser(request);
+        if (
+            currentUser?.role === "agent" &&
+            String(ticket.agent?.id) !== String(currentUser.id)
+        ) {
+            return HttpResponse.json(
+                { message: "You do not have access to get this info." },
+                { status: 403 }
+            );
+        }
+
         return HttpResponse.json({ data: ticket });
     }),
 
-    http.get("*/tickets/:id", ({ params }) => {
+    http.get("*/tickets/:id", ({ request, params }) => {
         const { id } = params;
 
         const ticket = tickets.find((t) => String(t.id) === String(id));
@@ -98,6 +118,17 @@ export const handlers = [
             return HttpResponse.json(
                 { message: `Ticket with id "${id}" not found` },
                 { status: 404 }
+            );
+        }
+
+        const currentUser = resolveRequestUser(request);
+        if (
+            currentUser?.role === "agent" &&
+            String(ticket.agent?.id) !== String(currentUser.id)
+        ) {
+            return HttpResponse.json(
+                { message: "You do not have access to get this info." },
+                { status: 403 }
             );
         }
 
@@ -119,7 +150,13 @@ export const handlers = [
         const priority = url.searchParams.get("priority");
         const category = url.searchParams.get("category");
 
-        let filteredTickets = [...tickets];
+        const currentUser = resolveRequestUser(request);
+        let filteredTickets =
+            currentUser?.role === "agent"
+                ? tickets.filter(
+                    (ticket) => String(ticket.agent?.id) === String(currentUser.id)
+                )
+                : [...tickets];
 
         if (search) {
             filteredTickets = filteredTickets.filter(

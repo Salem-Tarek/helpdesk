@@ -4,6 +4,8 @@ import { getCustomer } from "../../_services/customers.service";
 import { notFound } from "next/navigation";
 import CustomerActions from "../../_components/CustomerActions";
 import { Badge } from "@/components/ui/badge";
+import AccessDenied from "@/components/shared/AccessDenied";
+import { FetchError } from "@/lib/fetcher";
 
 type CustomerDetailsProps = {
     params: Promise<{
@@ -18,7 +20,21 @@ const statusStyles: Record<string, string> = {
 
 export default async function CustomerDetails({ params }: CustomerDetailsProps) {
     const { id } = await params;
-    const customerResponse = await getCustomer(id);
+    let customerResponse;
+    try {
+        customerResponse = await getCustomer(id);
+    } catch (error) {
+        if (error instanceof FetchError && error.status === 403) {
+            return (
+                <AccessDenied
+                    message={error.message}
+                    backHref="/customers"
+                    backLabel="Back to Customers"
+                />
+            );
+        }
+        throw error;
+    }
 
     if (!customerResponse) {
         notFound();

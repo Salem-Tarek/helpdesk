@@ -4,6 +4,8 @@ import { getCustomersStats } from "../_services/customers.service";
 import CustomersStats from "../_components/CustomersStats";
 import CustomersTable from "../_components/CustomersTable";
 import { customersQuery } from "../_queries/index"
+import AccessDenied from "@/components/shared/AccessDenied";
+import { FetchError } from "@/lib/fetcher";
 
 export default async function CustomersPage({
     searchParams,
@@ -34,7 +36,15 @@ export default async function CustomersPage({
         ...(priority ? { priority } : {}),
     };
 
-    const stats = await getCustomersStats();
+    let stats;
+    try {
+        stats = await getCustomersStats();
+    } catch (error) {
+        if (error instanceof FetchError && error.status === 403) {
+            return <AccessDenied message={error.message} />;
+        }
+        throw error;
+    }
     const queryClient = new QueryClient({
         defaultOptions: {
             queries: {

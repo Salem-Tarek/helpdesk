@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { customers } from "./data";
+import { requireModuleViewAccess } from "@/mocks/auth";
 import type {
     CreateCustomerPayload,
     UpdateCustomerPayload,
@@ -8,7 +9,10 @@ import type {
 
 export const handlers = [
     // Stats: must stay above "*/customers/:id" so "stats" isn't treated as an id
-    http.get("*/customers/stats", () => {
+    http.get("*/customers/stats", ({ request }) => {
+        const denied = requireModuleViewAccess(request, "canViewCustomers");
+        if (denied) return denied;
+
         const all = customers.length;
 
         const active = customers.filter(
@@ -26,7 +30,10 @@ export const handlers = [
         });
     }),
 
-    http.get("*/customer/:id", ({ params }) => {
+    http.get("*/customer/:id", ({ request, params }) => {
+        const denied = requireModuleViewAccess(request, "canViewCustomers");
+        if (denied) return denied;
+
         const { id } = params;
 
         const customer = customers.find((c) => String(c.id) === String(id));
@@ -42,6 +49,9 @@ export const handlers = [
     }),
 
     http.get("*/customers", ({ request }) => {
+        const denied = requireModuleViewAccess(request, "canViewCustomers");
+        if (denied) return denied;
+
         const url = new URL(request.url);
 
         const rawLimit = url.searchParams.get("limit");

@@ -17,6 +17,8 @@ import { Badge } from "@/components/ui/badge";
 
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import GenericTable from "@/components/shared/tables/GenericTable";
+import AccessDenied from "@/components/shared/AccessDenied";
+import { FetchError } from "@/lib/fetcher";
 import { useToast } from "@/hooks/useToast"
 import { permissions } from "@/config/constants/index";
 import { useGetCurrentUser } from "@/app/(auth)/_hooks/useAuth";
@@ -93,8 +95,17 @@ export default function AgentsTable() {
     const { data, isFetching, isError, error } = useAgents(queryParams);
     const { mutate: deleteAgent, isPending: isDeleting } = useDeleteAgent()
 
-    // TODO: handle how the error will be shown
-    // if (isError) return <p>Error loading agents</p>;
+    if (isError) {
+        if (error instanceof FetchError && (error.status === 403 || error.status === 401)) {
+            return <AccessDenied message={error.message} />;
+        }
+
+        return (
+            <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-6 text-center text-sm text-destructive">
+                {error?.message || "Failed to load agents."}
+            </div>
+        );
+    }
 
     const agents: Agent[] = data?.data ?? [];
 

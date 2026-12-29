@@ -4,6 +4,8 @@ import { getTeam } from "../../_services/teams.service";
 import { notFound } from "next/navigation";
 import TeamActions from "../../_components/TeamActions";
 import { Badge } from "@/components/ui/badge";
+import AccessDenied from "@/components/shared/AccessDenied";
+import { FetchError } from "@/lib/fetcher";
 import { useMemo } from 'react'
 
 type TeamDetailsProps = {
@@ -19,7 +21,21 @@ const statusStyles: Record<string, string> = {
 
 export default async function TeamDetails({ params }: TeamDetailsProps) {
     const { id } = await params;
-    const teamResponse = await getTeam(id);
+    let teamResponse;
+    try {
+        teamResponse = await getTeam(id);
+    } catch (error) {
+        if (error instanceof FetchError && error.status === 403) {
+            return (
+                <AccessDenied
+                    message={error.message}
+                    backHref="/teams"
+                    backLabel="Back to Teams"
+                />
+            );
+        }
+        throw error;
+    }
 
     if (!teamResponse) {
         notFound();

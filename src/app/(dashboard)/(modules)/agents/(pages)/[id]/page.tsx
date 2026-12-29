@@ -4,6 +4,8 @@ import { getAgent } from "../../_services/agents.service";
 import { notFound } from "next/navigation";
 import AgentActions from "../../_components/AgentActions";
 import { Badge } from "@/components/ui/badge";
+import AccessDenied from "@/components/shared/AccessDenied";
+import { FetchError } from "@/lib/fetcher";
 // import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 type AgentDetailsProps = {
@@ -35,7 +37,21 @@ function getInitials(name: string) {
 
 export default async function AgentDetails({ params }: AgentDetailsProps) {
     const { id } = await params;
-    const agentResponse = await getAgent(id);
+    let agentResponse;
+    try {
+        agentResponse = await getAgent(id);
+    } catch (error) {
+        if (error instanceof FetchError && error.status === 403) {
+            return (
+                <AccessDenied
+                    message={error.message}
+                    backHref="/agents"
+                    backLabel="Back to Agents"
+                />
+            );
+        }
+        throw error;
+    }
 
     if (!agentResponse) {
         notFound();

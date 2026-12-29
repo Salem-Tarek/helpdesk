@@ -3,6 +3,8 @@ import { getTeamsStats } from "../_services/teams.service";
 import TeamsStats from "../_components/TeamsStats";
 import TeamsTable from "../_components/TeamsTable";
 import { teamsQuery } from "../_queries/index"
+import AccessDenied from "@/components/shared/AccessDenied";
+import { FetchError } from "@/lib/fetcher";
 
 export default async function TeamsPage({
     searchParams,
@@ -33,7 +35,15 @@ export default async function TeamsPage({
         ...(category ? { category } : {}),
     };
 
-    const stats = await getTeamsStats();
+    let stats;
+    try {
+        stats = await getTeamsStats();
+    } catch (error) {
+        if (error instanceof FetchError && error.status === 403) {
+            return <AccessDenied message={error.message} />;
+        }
+        throw error;
+    }
     const queryClient = new QueryClient({
         defaultOptions: {
             queries: {

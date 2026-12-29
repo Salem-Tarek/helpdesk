@@ -43,9 +43,35 @@ export async function fetcher<T>(
             : parsedUrl.toString();
     }
 
-    const requestHeaders = {
+    const authHeaders: Record<string, string> = {};
+    if (typeof window === "undefined") {
+        try {
+            const { cookies } = await import("next/headers");
+            const cookieStore = await cookies();
+            const token = cookieStore.get("session")?.value;
+            if (token) {
+                authHeaders["Authorization"] = `Bearer ${token}`;
+            }
+        } catch {
+            // Ignore when called outside a Next.js request context
+        }
+    } else {
+        try {
+            const rawUser = window.sessionStorage.getItem("helpdesk_user");
+            if (rawUser) {
+                const parsed = JSON.parse(rawUser) as { id?: string; role?: string };
+                if (parsed.id) authHeaders["x-user-id"] = String(parsed.id);
+                if (parsed.role) authHeaders["x-user-role"] = String(parsed.role);
+            }
+        } catch {
+            // Ignore storage access errors
+        }
+    }
+
+    const requestHeaders: Record<string, string> = {
         "Content-Type": "application/json",
-        ...headers,
+        ...authHeaders,
+        ...(headers as Record<string, string> | undefined),
     };
 
     let response: Response;

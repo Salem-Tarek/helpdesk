@@ -3,6 +3,8 @@ import { ArrowLeft } from "lucide-react";
 import { getTicket } from "../../_services/tickets.service";
 import { notFound } from "next/navigation";
 import TicketActions from "../../_components/TicketActions";
+import AccessDenied from "@/components/shared/AccessDenied";
+import { FetchError } from "@/lib/fetcher";
 
 type TicketDetailsProps = {
     params: Promise<{
@@ -12,7 +14,21 @@ type TicketDetailsProps = {
 
 export default async function TicketDetails({ params }: TicketDetailsProps) {
     const { id } = await params;
-    const ticketResponse = await getTicket(id);
+    let ticketResponse;
+    try {
+        ticketResponse = await getTicket(id);
+    } catch (error) {
+        if (error instanceof FetchError && error.status === 403) {
+            return (
+                <AccessDenied
+                    message={error.message}
+                    backHref="/tickets"
+                    backLabel="Back to Tickets"
+                />
+            );
+        }
+        throw error;
+    }
 
     if (!ticketResponse) {
         notFound();

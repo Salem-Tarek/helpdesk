@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { teams } from "./data";
+import { requireModuleViewAccess } from "@/mocks/auth";
 import type {
     CreateTeamPayload,
     UpdateTeamPayload,
@@ -27,7 +28,10 @@ const toAgents = async (ids: string[]): Promise<Team["agents"]> => {
 };
 
 export const handlers = [
-    http.get("*/teams/stats", () => {
+    http.get("*/teams/stats", ({ request }) => {
+        const denied = requireModuleViewAccess(request, "canViewTeams");
+        if (denied) return denied;
+
         const all = teams.length;
 
         const active = teams.filter(
@@ -45,7 +49,10 @@ export const handlers = [
         });
     }),
 
-    http.get("*/team/:id", ({ params }) => {
+    http.get("*/team/:id", ({ request, params }) => {
+        const denied = requireModuleViewAccess(request, "canViewTeams");
+        if (denied) return denied;
+
         const { id } = params;
 
         const team = teams.find((c) => String(c.id) === String(id));
@@ -61,6 +68,9 @@ export const handlers = [
     }),
 
     http.get("*/teams", ({ request }) => {
+        const denied = requireModuleViewAccess(request, "canViewTeams");
+        if (denied) return denied;
+
         const url = new URL(request.url);
 
         const rawLimit = url.searchParams.get("limit");

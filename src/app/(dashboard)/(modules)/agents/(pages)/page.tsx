@@ -4,6 +4,8 @@ import { getAgentsStats } from "../_services/agents.service";
 import AgentsStats from "../_components/AgentStats";
 import AgentsTable from "../_components/AgentsTable";
 import { agentsQuery } from "../_queries/index"
+import AccessDenied from "@/components/shared/AccessDenied";
+import { FetchError } from "@/lib/fetcher";
 
 export default async function AgentsPage({
     searchParams,
@@ -34,7 +36,15 @@ export default async function AgentsPage({
         ...(role ? { role } : {}),
     };
 
-    const stats = await getAgentsStats();
+    let stats;
+    try {
+        stats = await getAgentsStats();
+    } catch (error) {
+        if (error instanceof FetchError && error.status === 403) {
+            return <AccessDenied message={error.message} />;
+        }
+        throw error;
+    }
     const queryClient = new QueryClient({
         defaultOptions: {
             queries: {
