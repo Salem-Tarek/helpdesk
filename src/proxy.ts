@@ -9,7 +9,7 @@ export function proxy(request: NextRequest) {
 
     if (isAuthenticated && isLoginPage) {
         return NextResponse.redirect(
-            new URL("/tickets", request.url)
+            new URL("/dashboard", request.url)
         );
     }
 
@@ -23,5 +23,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ["/login", "/tickets/:path*", "/customers/:path*", "/agents/:path*", "/teams/:path*"],
+    matcher: ["/login", "/dashboard", "/tickets/:path*", "/customers/:path*", "/agents/:path*", "/teams/:path*"],
 };

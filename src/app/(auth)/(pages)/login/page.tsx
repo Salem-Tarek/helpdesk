@@ -48,7 +48,7 @@ export default function Login() {
         loginUser(payload, {
             onSuccess: (res) => {
                 showSuccessToaster(res.message);
-                router.push("/tickets")
+                router.push("/dashboard")
             },
             onError: (error) => {
                 showErrorToaster(error?.message);

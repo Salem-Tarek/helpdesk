@@ -36,8 +36,3 @@ export function useLogout() {
         },
     });
 }
-// export function useLogout() {
-//     return useMutation({
-//         mutationFn: logout,
-//     });
-// }
