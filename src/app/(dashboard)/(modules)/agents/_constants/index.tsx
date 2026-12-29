@@ -46,7 +46,7 @@ export const AGENT_ROLES: {
     ];
 
 
-export function getAgentsColumns({ onDelete }: AgentColumnsProps): Column<Agent>[] {
+export function getAgentsColumns({ onDelete, canManageActions }: AgentColumnsProps): Column<Agent>[] {
     return [
         {
             key: "name",
@@ -126,7 +126,7 @@ export function getAgentsColumns({ onDelete }: AgentColumnsProps): Column<Agent>
                 </span>
             ),
         },
-        {
+        ...(canManageActions ? [{
             key: "actions",
             header: "",
             render: (agent: Agent) => (
@@ -174,6 +174,6 @@ export function getAgentsColumns({ onDelete }: AgentColumnsProps): Column<Agent>
                     </DropdownMenuContent>
                 </DropdownMenu>
             ),
-        },
+        }] : []),
     ];
 }

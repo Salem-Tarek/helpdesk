@@ -15,6 +15,10 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton";
+import { useGetCurrentUser } from "@/app/(auth)/_hooks/useAuth";
+import { permissions } from "@/config/constants/index";
+
+type Role = keyof typeof permissions;
 
 export type Column<T> = {
     key: string;
@@ -28,6 +32,7 @@ type GenericTableProps<T> = {
     columns: Column<T>[];
     rowKey: (row: T) => string | number;
     isLoading?: boolean;
+    hasRoleToManageAdd?: boolean;
     skeletonRows?: number;
     emptyMessage?: string;
     addBtnText?: string;
@@ -41,6 +46,7 @@ export default function GenericTable<T,>({
     columns,
     rowKey,
     isLoading = false,
+    hasRoleToManageAdd,
     skeletonRows,
     emptyMessage = "No data found.",
     addBtnText = "New Item",
@@ -58,7 +64,7 @@ export default function GenericTable<T,>({
                 (
                     <>
                         <div>{toolbar}</div>
-                        {addBtnHref && (
+                        {addBtnHref && hasRoleToManageAdd && (
                             <div className="flex justify-end mt-4">
                                 <Link href={addBtnHref}>
                                     <Button>

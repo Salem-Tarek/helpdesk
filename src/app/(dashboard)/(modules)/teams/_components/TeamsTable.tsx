@@ -18,6 +18,10 @@ import { Badge } from "@/components/ui/badge";
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import GenericTable from "@/components/shared/tables/GenericTable";
 import { useToast } from "@/hooks/useToast"
+import { permissions } from "@/config/constants/index";
+import { useGetCurrentUser } from "@/app/(auth)/_hooks/useAuth";
+
+type Role = keyof typeof permissions;
 
 import type {
     Team,
@@ -199,11 +203,18 @@ export default function TeamsTable() {
     const [selectedItem, setSelectedItem] = useState<Team | null>(null);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
+    const { data: userData } = useGetCurrentUser();
+    const currentRole = userData?.user?.role as Role | undefined;
+    const canManageTeams = Boolean(
+        currentRole && currentRole in permissions && permissions[currentRole].canManageTeams
+    );
+
     const columns = getTeamsColumns({
         onDelete: (team: Team) => {
             setSelectedItem(team);
             setIsConfirmOpen(true);
         },
+        canManageActions: canManageTeams,
     });
 
     const handleDelete = () => {
@@ -241,6 +252,7 @@ export default function TeamsTable() {
                 columns={columns}
                 rowKey={(agent) => agent.id}
                 isLoading={isFetching || isDeleting}
+                hasRoleToManageAdd={canManageTeams}
                 emptyMessage="No teams found."
                 addBtnText="New Team"
                 addBtnHref="/teams/create"

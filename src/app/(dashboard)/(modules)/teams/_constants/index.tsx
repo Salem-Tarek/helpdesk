@@ -38,7 +38,7 @@ export const TEAM_CATEGORIES: {
         { value: "feedback", label: "Feedback" },
     ];
 
-export function getTeamsColumns({ onDelete }: TeamColumnsProps): Column<Team>[] {
+export function getTeamsColumns({ onDelete, canManageActions }: TeamColumnsProps): Column<Team>[] {
     return [
         {
             key: "name",
@@ -103,7 +103,7 @@ export function getTeamsColumns({ onDelete }: TeamColumnsProps): Column<Team>[] 
                 </span>
             ),
         },
-        {
+        ...(canManageActions ? [{
             key: "actions",
             header: "",
             render: (team: Team) => (
@@ -151,6 +151,6 @@ export function getTeamsColumns({ onDelete }: TeamColumnsProps): Column<Team>[] 
                     </DropdownMenuContent>
                 </DropdownMenu>
             ),
-        },
+        }] : []),
     ];
 }

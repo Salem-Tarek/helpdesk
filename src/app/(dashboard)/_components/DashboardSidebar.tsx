@@ -7,13 +7,52 @@ import {
     Users,
     UserRound,
     UsersRound,
+    MonitorActivity,
 } from "lucide-react";
+import { useGetCurrentUser } from "@/app/(auth)/_hooks/useAuth";
+import { permissions } from "@/config/constants/index";
+import type { LucideIcon } from "lucide-react";
 
-const navItems = [
-    { title: "Tickets", href: "/tickets", icon: Ticket },
-    { title: "Customers", href: "/customers", icon: Users },
-    { title: "Agents", href: "/agents", icon: UserRound },
-    { title: "Teams", href: "/teams", icon: UsersRound },
+type Role = keyof typeof permissions;
+type PermissionKey = keyof (typeof permissions)[Role];
+
+type NavItem = {
+    title: string;
+    href: string;
+    icon: LucideIcon;
+    permission?: PermissionKey;
+};
+
+const navItems: NavItem[] = [
+    {
+        title: "Dashboard",
+        href: "/dashboard",
+        icon: MonitorActivity,
+    },
+    {
+        title: "Tickets",
+        href: "/tickets",
+        icon: Ticket,
+        permission: "canViewTickets",
+    },
+    {
+        title: "Customers",
+        href: "/customers",
+        icon: Users,
+        permission: "canViewCustomers",
+    },
+    {
+        title: "Agents",
+        href: "/agents",
+        icon: UserRound,
+        permission: "canViewAgents",
+    },
+    {
+        title: "Teams",
+        href: "/teams",
+        icon: UsersRound,
+        permission: "canViewTeams",
+    },
 ];
 
 export default function DashboardSidebar({
@@ -24,6 +63,15 @@ export default function DashboardSidebar({
     onNavigate?: () => void;
 }) {
     const pathname = usePathname();
+    const { data } = useGetCurrentUser();
+
+    const currentRole = data?.user?.role as Role | undefined;
+
+    const visibleItems = navItems.filter((item) =>
+        item.permission && currentRole && currentRole in permissions
+            ? permissions[currentRole][item.permission]
+            : true
+    );
 
     return (
         <>
@@ -49,7 +97,7 @@ export default function DashboardSidebar({
 
             {/* Navigation */}
             <nav className="space-y-2">
-                {navItems.map((item) => {
+                {visibleItems.map((item) => {
                     const Icon = item.icon;
 
                     const isActive =

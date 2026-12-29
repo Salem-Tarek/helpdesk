@@ -83,4 +83,5 @@ export type CreateUpdateCustomerFormProps = {
 
 export type CustomerColumnsProps = {
     onDelete: (customer: Customer) => void;
+    canManageActions?: boolean;
 };

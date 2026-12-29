@@ -64,5 +64,6 @@ export type CreateUpdateAgentFormProps = {
 }
 
 export type AgentColumnsProps = {
-    onDelete: (agent: Agent) => void
+    onDelete: (agent: Agent) => void;
+    canManageActions?: boolean;
 }

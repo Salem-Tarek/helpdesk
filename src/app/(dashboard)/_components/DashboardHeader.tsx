@@ -72,10 +72,10 @@ export default function DashboardHeader({
             <DropdownMenu>
                 <DropdownMenuTrigger
                     render={
-                        <Button disabled={isLoggingOut} variant="outline" className="gap-2 px-2!" aria-label="Open account menu">
+                        <Button disabled={isLoggingOut} variant="outline" className="gap-2 px-2!" aria-label="Open account menu" title={userName}>
                             {isLoggingOut ? <Loader2 className="animate-spin" /> : <User />}
                             {userName ? (
-                                <span className="max-w-40 truncate">{userName}</span>
+                                <span className="max-w-[150px] max-md:max-w-[100px] truncate">{userName}</span>
                             ) : null}
                         </Button>
                     }

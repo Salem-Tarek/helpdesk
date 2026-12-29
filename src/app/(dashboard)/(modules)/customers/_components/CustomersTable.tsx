@@ -18,6 +18,10 @@ import { Badge } from "@/components/ui/badge";
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import GenericTable from "@/components/shared/tables/GenericTable";
 import { useToast } from "@/hooks/useToast"
+import { permissions } from "@/config/constants/index";
+import { useGetCurrentUser } from "@/app/(auth)/_hooks/useAuth";
+
+type Role = keyof typeof permissions;
 
 import type {
     Customer,
@@ -171,11 +175,18 @@ export default function CustomersTable() {
     const [selectedItem, setSelectedItem] = useState<Customer | null>(null);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
+    const { data: userData } = useGetCurrentUser();
+    const currentRole = userData?.user?.role as Role | undefined;
+    const canManageCustomers = Boolean(
+        currentRole && currentRole in permissions && permissions[currentRole].canManageCustomers
+    );
+
     const columns = getCustomersColumns({
         onDelete: (customer: Customer) => {
             setSelectedItem(customer);
             setIsConfirmOpen(true);
         },
+        canManageActions: canManageCustomers,
     });
 
     const handleDelete = () => {
@@ -213,6 +224,7 @@ export default function CustomersTable() {
                 columns={columns}
                 rowKey={(customer) => customer.id}
                 isLoading={isFetching || isDeleting}
+                hasRoleToManageAdd={canManageCustomers}
                 emptyMessage="No customers found."
                 addBtnText="New Customer"
                 addBtnHref="/customers/create"

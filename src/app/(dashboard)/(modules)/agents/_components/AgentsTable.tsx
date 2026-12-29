@@ -18,6 +18,10 @@ import { Badge } from "@/components/ui/badge";
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import GenericTable from "@/components/shared/tables/GenericTable";
 import { useToast } from "@/hooks/useToast"
+import { permissions } from "@/config/constants/index";
+import { useGetCurrentUser } from "@/app/(auth)/_hooks/useAuth";
+
+type Role = keyof typeof permissions;
 
 import type {
     Agent,
@@ -188,11 +192,18 @@ export default function AgentsTable() {
     const [selectedItem, setSelectedItem] = useState<Agent | null>(null);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
+    const { data: userData } = useGetCurrentUser();
+    const currentRole = userData?.user?.role as Role | undefined;
+    const canManageAgents = Boolean(
+        currentRole && currentRole in permissions && permissions[currentRole].canManageAgents
+    );
+
     const columns = getAgentsColumns({
         onDelete: (agent: Agent) => {
             setSelectedItem(agent);
             setIsConfirmOpen(true);
         },
+        canManageActions: canManageAgents,
     });
 
     const handleDelete = () => {
@@ -230,6 +241,7 @@ export default function AgentsTable() {
                 columns={columns}
                 rowKey={(agent) => agent.id}
                 isLoading={isFetching || isDeleting}
+                hasRoleToManageAdd={canManageAgents}
                 emptyMessage="No agents found."
                 addBtnText="New Agent"
                 addBtnHref="/agents/create"

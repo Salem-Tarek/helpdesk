@@ -19,6 +19,11 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import GenericTable from "@/components/shared/tables/GenericTable";
 import { useToast } from "@/hooks/useToast"
 
+import { permissions } from "@/config/constants/index";
+import { useGetCurrentUser } from "@/app/(auth)/_hooks/useAuth";
+
+type Role = keyof typeof permissions;
+
 import type {
     Ticket,
     TicketStatusFilter,
@@ -107,6 +112,10 @@ export default function TicketsTable() {
 
     const { data, isFetching, isError, error } = useTickets(queryParams);
     const { mutate: deleteTicket, isPending: isDeleting } = useDeleteTicket()
+
+    const { data: userData } = useGetCurrentUser();
+
+    const currentRole = userData?.user?.role as Role | undefined;
 
     // TODO: handle how the error will be shown
     // if (isError) return <p>Error loading tickets</p>;
@@ -231,6 +240,7 @@ export default function TicketsTable() {
             setSelectedItem(ticket);
             setIsConfirmOpen(true);
         },
+        canManageActions: currentRole && permissions[currentRole].canManageTickets,
     });
 
     const handleDelete = () => {
@@ -268,6 +278,7 @@ export default function TicketsTable() {
                 columns={columns}
                 rowKey={(ticket) => ticket.id}
                 isLoading={isFetching || isDeleting}
+                hasRoleToManageAdd={currentRole && permissions[currentRole].canManageTickets}
                 emptyMessage="No tickets found."
                 addBtnText="New Task"
                 addBtnHref="/tickets/create"

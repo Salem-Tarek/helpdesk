@@ -31,7 +31,8 @@ export type TeamsQueryParams = ListQueryParams & {
 }
 
 export type TeamColumnsProps = {
-    onDelete: (team: Team) => void
+    onDelete: (team: Team) => void;
+    canManageActions?: boolean;
 }
 
 export type TeamsStats = {

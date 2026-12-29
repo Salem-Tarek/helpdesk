@@ -28,3 +28,33 @@ export const queryKeys = {
         stats: ['teams', 'stats'] as const
     },
 }
+
+export const permissions = {
+    admin: {
+        canViewTickets: true,
+        canManageTickets: true,
+
+        canViewCustomers: true,
+        canManageCustomers: true,
+
+        canViewAgents: true,
+        canManageAgents: true,
+
+        canViewTeams: true,
+        canManageTeams: true,
+    },
+
+    agent: {
+        canViewTickets: true,
+        canManageTickets: false,
+
+        canViewCustomers: false,
+        canManageCustomers: false,
+
+        canViewAgents: false,
+        canManageAgents: false,
+
+        canViewTeams: false,
+        canManageTeams: false,
+    },
+} as const;

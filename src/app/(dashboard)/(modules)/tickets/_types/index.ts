@@ -109,4 +109,5 @@ export type CreateUpdateTicketFormProps = {
 
 export type TicketColumnsProps = {
     onDelete: (ticket: Ticket) => void;
+    canManageActions?: boolean;
 };

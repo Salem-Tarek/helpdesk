@@ -33,7 +33,7 @@ const formatLabel = (value: string) =>
     value.replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
 
 
-export function getCustomersColumns({ onDelete }: CustomerColumnsProps): Column<Customer>[] {
+export function getCustomersColumns({ onDelete, canManageActions }: CustomerColumnsProps): Column<Customer>[] {
     return [
         {
             key: "name",
@@ -95,7 +95,7 @@ export function getCustomersColumns({ onDelete }: CustomerColumnsProps): Column<
                 </span>
             ),
         },
-        {
+        ...(canManageActions ? [{
             key: "actions",
             header: "",
             render: (customer: Customer) => (
@@ -143,6 +143,6 @@ export function getCustomersColumns({ onDelete }: CustomerColumnsProps): Column<
                     </DropdownMenuContent>
                 </DropdownMenu>
             ),
-        },
+        }] : []),
     ];
 }

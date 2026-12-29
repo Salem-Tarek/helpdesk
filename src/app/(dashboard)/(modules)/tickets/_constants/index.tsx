@@ -63,7 +63,7 @@ const formatLabel = (value: string) =>
     value.replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
 
 
-export function getTicketsColumns({ onDelete }: TicketColumnsProps): Column<Ticket>[] {
+export function getTicketsColumns({ onDelete, canManageActions }: TicketColumnsProps): Column<Ticket>[] {
     return [
         {
             key: "subject",
@@ -140,54 +140,56 @@ export function getTicketsColumns({ onDelete }: TicketColumnsProps): Column<Tick
                 </span>
             ),
         },
-        {
-            key: "actions",
-            header: "",
-            render: (ticket: Ticket) => (
-                <DropdownMenu>
-                    <DropdownMenuTrigger
-                        render={
-                            <Button variant="ghost" size="icon" className="size-8">
-                                <MoreHorizontalIcon />
-                                <span className="sr-only">Open menu</span>
-                            </Button>
-                        }
-                    />
+        ...canManageActions ? [
+            {
+                key: "actions",
+                header: "",
+                render: (ticket: Ticket) => (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger
+                            render={
+                                <Button variant="ghost" size="icon" className="size-8">
+                                    <MoreHorizontalIcon />
+                                    <span className="sr-only">Open menu</span>
+                                </Button>
+                            }
+                        />
 
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuItem>
-                            <Link
-                                className="flex w-full items-center gap-1"
-                                href={`/tickets/${ticket.id}/edit`}
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem>
+                                <Link
+                                    className="flex w-full items-center gap-1"
+                                    href={`/tickets/${ticket.id}/edit`}
+                                >
+                                    <Pencil />
+                                    Edit
+                                </Link>
+                            </DropdownMenuItem>
+
+                            <DropdownMenuItem>
+                                <Link
+                                    className="flex w-full items-center gap-1"
+                                    href={`/tickets/${ticket.id}`}
+                                >
+                                    <Eye />
+                                    View
+                                </Link>
+                            </DropdownMenuItem>
+
+                            <DropdownMenuSeparator />
+
+                            <DropdownMenuItem
+                                className="cursor-pointer"
+                                variant="destructive"
+                                onClick={() => onDelete(ticket)}
                             >
-                                <Pencil />
-                                Edit
-                            </Link>
-                        </DropdownMenuItem>
-
-                        <DropdownMenuItem>
-                            <Link
-                                className="flex w-full items-center gap-1"
-                                href={`/tickets/${ticket.id}`}
-                            >
-                                <Eye />
-                                View
-                            </Link>
-                        </DropdownMenuItem>
-
-                        <DropdownMenuSeparator />
-
-                        <DropdownMenuItem
-                            className="cursor-pointer"
-                            variant="destructive"
-                            onClick={() => onDelete(ticket)}
-                        >
-                            <Trash />
-                            Delete
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            ),
-        },
+                                <Trash />
+                                Delete
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                ),
+            }
+        ] : []
     ];
 }
