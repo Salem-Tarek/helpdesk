@@ -8,6 +8,10 @@ import { useToast } from "@/hooks/useToast"
 import { useDeleteTicket } from "../_hooks/useTickets";
 import { Button } from "@/components/ui/button"
 import { useRouter } from 'next/navigation'
+import { permissions } from "@/config/constants/index";
+import { useGetCurrentUser } from "@/app/(auth)/_hooks/useAuth";
+
+type Role = keyof typeof permissions;
 
 type TicketActionsProps = {
     ticket: {
@@ -22,6 +26,15 @@ export default function TicketActions({ ticket }: TicketActionsProps) {
     const { showSuccessToaster, showErrorToaster } = useToast();
     const router = useRouter()
     const { mutate: deleteTicket, isPending: isDeleting } = useDeleteTicket();
+    const { data: userData } = useGetCurrentUser();
+    const currentRole = userData?.user?.role as Role | undefined;
+    const canManageTickets = Boolean(
+        currentRole && currentRole in permissions && permissions[currentRole].canManageTickets
+    );
+
+    if (!canManageTickets) {
+        return null;
+    }
 
     const handleDelete = () => {
         if (selectedItem?.id) {

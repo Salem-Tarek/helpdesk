@@ -140,56 +140,58 @@ export function getTicketsColumns({ onDelete, canManageActions }: TicketColumnsP
                 </span>
             ),
         },
-        ...canManageActions ? [
-            {
-                key: "actions",
-                header: "",
-                render: (ticket: Ticket) => (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger
-                            render={
-                                <Button variant="ghost" size="icon" className="size-8">
-                                    <MoreHorizontalIcon />
-                                    <span className="sr-only">Open menu</span>
-                                </Button>
-                            }
-                        />
+        {
+            key: "actions",
+            header: "",
+            render: (ticket: Ticket) => (
+                <DropdownMenu>
+                    <DropdownMenuTrigger
+                        render={
+                            <Button variant="ghost" size="icon" className="size-8">
+                                <MoreHorizontalIcon />
+                                <span className="sr-only">Open menu</span>
+                            </Button>
+                        }
+                    />
 
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem>
-                                <Link
-                                    className="flex w-full items-center gap-1"
-                                    href={`/tickets/${ticket.id}/edit`}
-                                >
-                                    <Pencil />
-                                    Edit
-                                </Link>
-                            </DropdownMenuItem>
-
-                            <DropdownMenuItem>
-                                <Link
-                                    className="flex w-full items-center gap-1"
-                                    href={`/tickets/${ticket.id}`}
-                                >
-                                    <Eye />
-                                    View
-                                </Link>
-                            </DropdownMenuItem>
-
-                            <DropdownMenuSeparator />
-
-                            <DropdownMenuItem
-                                className="cursor-pointer"
-                                variant="destructive"
-                                onClick={() => onDelete(ticket)}
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem>
+                            <Link
+                                className="flex w-full items-center gap-1"
+                                href={`/tickets/${ticket.id}`}
                             >
-                                <Trash />
-                                Delete
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                ),
-            }
-        ] : []
+                                <Eye />
+                                View
+                            </Link>
+                        </DropdownMenuItem>
+
+                        {canManageActions && (
+                            <>
+                                <DropdownMenuItem>
+                                    <Link
+                                        className="flex w-full items-center gap-1"
+                                        href={`/tickets/${ticket.id}/edit`}
+                                    >
+                                        <Pencil />
+                                        Edit
+                                    </Link>
+                                </DropdownMenuItem>
+
+                                <DropdownMenuSeparator />
+
+                                <DropdownMenuItem
+                                    className="cursor-pointer"
+                                    variant="destructive"
+                                    onClick={() => onDelete(ticket)}
+                                >
+                                    <Trash />
+                                    Delete
+                                </DropdownMenuItem>
+                            </>
+                        )}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            ),
+        },
     ];
 }

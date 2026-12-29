@@ -126,7 +126,7 @@ export function getAgentsColumns({ onDelete, canManageActions }: AgentColumnsPro
                 </span>
             ),
         },
-        ...(canManageActions ? [{
+        {
             key: "actions",
             header: "",
             render: (agent: Agent) => (
@@ -144,16 +144,6 @@ export function getAgentsColumns({ onDelete, canManageActions }: AgentColumnsPro
                         <DropdownMenuItem>
                             <Link
                                 className="flex w-full items-center gap-1"
-                                href={`/agents/${agent.id}/edit`}
-                            >
-                                <Pencil />
-                                Edit
-                            </Link>
-                        </DropdownMenuItem>
-
-                        <DropdownMenuItem>
-                            <Link
-                                className="flex w-full items-center gap-1"
                                 href={`/agents/${agent.id}`}
                             >
                                 <Eye />
@@ -161,19 +151,33 @@ export function getAgentsColumns({ onDelete, canManageActions }: AgentColumnsPro
                             </Link>
                         </DropdownMenuItem>
 
-                        <DropdownMenuSeparator />
+                        {canManageActions && (
+                            <>
+                                <DropdownMenuItem>
+                                    <Link
+                                        className="flex w-full items-center gap-1"
+                                        href={`/agents/${agent.id}/edit`}
+                                    >
+                                        <Pencil />
+                                        Edit
+                                    </Link>
+                                </DropdownMenuItem>
 
-                        <DropdownMenuItem
-                            className="cursor-pointer"
-                            variant="destructive"
-                            onClick={() => onDelete(agent)}
-                        >
-                            <Trash />
-                            Delete
-                        </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+
+                                <DropdownMenuItem
+                                    className="cursor-pointer"
+                                    variant="destructive"
+                                    onClick={() => onDelete(agent)}
+                                >
+                                    <Trash />
+                                    Delete
+                                </DropdownMenuItem>
+                            </>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
             ),
-        }] : []),
+        },
     ];
 }

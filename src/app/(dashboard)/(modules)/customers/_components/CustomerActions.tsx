@@ -8,6 +8,10 @@ import { useToast } from "@/hooks/useToast"
 import { useDeleteCustomer } from "../_hooks/useCustomers";
 import { Button } from "@/components/ui/button"
 import { useRouter } from 'next/navigation'
+import { permissions } from "@/config/constants/index";
+import { useGetCurrentUser } from "@/app/(auth)/_hooks/useAuth";
+
+type Role = keyof typeof permissions;
 
 type CustomerActionsProps = {
     customer: {
@@ -22,6 +26,15 @@ export default function CustomerActions({ customer }: CustomerActionsProps) {
     const { showSuccessToaster, showErrorToaster } = useToast();
     const router = useRouter()
     const { mutate: deleteCustomer, isPending: isDeleting } = useDeleteCustomer();
+    const { data: userData } = useGetCurrentUser();
+    const currentRole = userData?.user?.role as Role | undefined;
+    const canManageCustomers = Boolean(
+        currentRole && currentRole in permissions && permissions[currentRole].canManageCustomers
+    );
+
+    if (!canManageCustomers) {
+        return null;
+    }
 
     const handleDelete = () => {
         if (selectedItem?.id) {

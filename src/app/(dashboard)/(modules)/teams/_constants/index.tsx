@@ -103,7 +103,7 @@ export function getTeamsColumns({ onDelete, canManageActions }: TeamColumnsProps
                 </span>
             ),
         },
-        ...(canManageActions ? [{
+        {
             key: "actions",
             header: "",
             render: (team: Team) => (
@@ -121,16 +121,6 @@ export function getTeamsColumns({ onDelete, canManageActions }: TeamColumnsProps
                         <DropdownMenuItem>
                             <Link
                                 className="flex w-full items-center gap-1"
-                                href={`/teams/${team.id}/edit`}
-                            >
-                                <Pencil />
-                                Edit
-                            </Link>
-                        </DropdownMenuItem>
-
-                        <DropdownMenuItem>
-                            <Link
-                                className="flex w-full items-center gap-1"
                                 href={`/teams/${team.id}`}
                             >
                                 <Eye />
@@ -138,19 +128,33 @@ export function getTeamsColumns({ onDelete, canManageActions }: TeamColumnsProps
                             </Link>
                         </DropdownMenuItem>
 
-                        <DropdownMenuSeparator />
+                        {canManageActions && (
+                            <>
+                                <DropdownMenuItem>
+                                    <Link
+                                        className="flex w-full items-center gap-1"
+                                        href={`/teams/${team.id}/edit`}
+                                    >
+                                        <Pencil />
+                                        Edit
+                                    </Link>
+                                </DropdownMenuItem>
 
-                        <DropdownMenuItem
-                            className="cursor-pointer"
-                            variant="destructive"
-                            onClick={() => onDelete(team)}
-                        >
-                            <Trash />
-                            Delete
-                        </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+
+                                <DropdownMenuItem
+                                    className="cursor-pointer"
+                                    variant="destructive"
+                                    onClick={() => onDelete(team)}
+                                >
+                                    <Trash />
+                                    Delete
+                                </DropdownMenuItem>
+                            </>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
             ),
-        }] : []),
+        },
     ];
 }

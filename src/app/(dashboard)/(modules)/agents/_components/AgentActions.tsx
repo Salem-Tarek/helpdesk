@@ -8,6 +8,10 @@ import { useToast } from "@/hooks/useToast"
 import { useDeleteAgent } from "../_hooks/useAgents";
 import { Button } from "@/components/ui/button"
 import { useRouter } from 'next/navigation'
+import { permissions } from "@/config/constants/index";
+import { useGetCurrentUser } from "@/app/(auth)/_hooks/useAuth";
+
+type Role = keyof typeof permissions;
 
 type AgentActionsProps = {
     agent: {
@@ -22,6 +26,15 @@ export default function AgentActions({ agent }: AgentActionsProps) {
     const { showSuccessToaster, showErrorToaster } = useToast();
     const router = useRouter()
     const { mutate: deleteAgent, isPending: isDeleting } = useDeleteAgent();
+    const { data: userData } = useGetCurrentUser();
+    const currentRole = userData?.user?.role as Role | undefined;
+    const canManageAgents = Boolean(
+        currentRole && currentRole in permissions && permissions[currentRole].canManageAgents
+    );
+
+    if (!canManageAgents) {
+        return null;
+    }
 
     const handleDelete = () => {
         if (selectedItem?.id) {

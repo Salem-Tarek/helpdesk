@@ -8,6 +8,10 @@ import { useToast } from "@/hooks/useToast"
 import { useDeleteTeam } from "../_hooks/useTeams";
 import { Button } from "@/components/ui/button"
 import { useRouter } from 'next/navigation'
+import { permissions } from "@/config/constants/index";
+import { useGetCurrentUser } from "@/app/(auth)/_hooks/useAuth";
+
+type Role = keyof typeof permissions;
 
 type TeamActionsProps = {
     team: {
@@ -22,6 +26,15 @@ export default function TeamActions({ team }: TeamActionsProps) {
     const { showSuccessToaster, showErrorToaster } = useToast();
     const router = useRouter()
     const { mutate: deleteTeam, isPending: isDeleting } = useDeleteTeam();
+    const { data: userData } = useGetCurrentUser();
+    const currentRole = userData?.user?.role as Role | undefined;
+    const canManageTeams = Boolean(
+        currentRole && currentRole in permissions && permissions[currentRole].canManageTeams
+    );
+
+    if (!canManageTeams) {
+        return null;
+    }
 
     const handleDelete = () => {
         if (selectedItem?.id) {

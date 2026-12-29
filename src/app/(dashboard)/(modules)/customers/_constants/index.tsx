@@ -95,7 +95,7 @@ export function getCustomersColumns({ onDelete, canManageActions }: CustomerColu
                 </span>
             ),
         },
-        ...(canManageActions ? [{
+        {
             key: "actions",
             header: "",
             render: (customer: Customer) => (
@@ -113,16 +113,6 @@ export function getCustomersColumns({ onDelete, canManageActions }: CustomerColu
                         <DropdownMenuItem>
                             <Link
                                 className="flex w-full items-center gap-1"
-                                href={`/customers/${customer.id}/edit`}
-                            >
-                                <Pencil />
-                                Edit
-                            </Link>
-                        </DropdownMenuItem>
-
-                        <DropdownMenuItem>
-                            <Link
-                                className="flex w-full items-center gap-1"
                                 href={`/customers/${customer.id}`}
                             >
                                 <Eye />
@@ -130,19 +120,33 @@ export function getCustomersColumns({ onDelete, canManageActions }: CustomerColu
                             </Link>
                         </DropdownMenuItem>
 
-                        <DropdownMenuSeparator />
+                        {canManageActions && (
+                            <>
+                                <DropdownMenuItem>
+                                    <Link
+                                        className="flex w-full items-center gap-1"
+                                        href={`/customers/${customer.id}/edit`}
+                                    >
+                                        <Pencil />
+                                        Edit
+                                    </Link>
+                                </DropdownMenuItem>
 
-                        <DropdownMenuItem
-                            className="cursor-pointer"
-                            variant="destructive"
-                            onClick={() => onDelete(customer)}
-                        >
-                            <Trash />
-                            Delete
-                        </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+
+                                <DropdownMenuItem
+                                    className="cursor-pointer"
+                                    variant="destructive"
+                                    onClick={() => onDelete(customer)}
+                                >
+                                    <Trash />
+                                    Delete
+                                </DropdownMenuItem>
+                            </>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
             ),
-        }] : []),
+        },
     ];
 }
