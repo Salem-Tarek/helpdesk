@@ -1,6 +1,21 @@
 import CreateUpdateTeamForm from "../../_components/CreateUpdateTeamForm";
+import AccessDenied from "@/components/shared/AccessDenied";
+import { permissions } from "@/config/constants/index";
+import { getCurrentUser } from "@/app/(auth)/_services/auth.service";
 
-export default function CreateTeamPage() {
+type Role = keyof typeof permissions;
+
+export default async function CreateTeamPage() {
+    const userData = await getCurrentUser();
+    const currentRole = userData?.user?.role as Role | undefined;
+    const canManageTeams = Boolean(
+        currentRole && currentRole in permissions && permissions[currentRole].canManageTeams
+    );
+
+    if (!canManageTeams) {
+        return <AccessDenied backHref="/teams" backLabel="Back to Teams" />;
+    }
+
     return (
         <div className="space-y-6">
             <div>

@@ -3,6 +3,12 @@ import { getTeam } from "../../../_services/teams.service";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import AccessDenied from "@/components/shared/AccessDenied";
+import { FetchError } from "@/lib/fetcher";
+import { permissions } from "@/config/constants/index";
+import { getCurrentUser } from "@/app/(auth)/_services/auth.service";
+
+type Role = keyof typeof permissions;
 
 type TeamEditProps = {
     params: Promise<{
@@ -11,8 +17,32 @@ type TeamEditProps = {
 };
 
 export default async function TeamEdit({ params }: TeamEditProps) {
+    const userData = await getCurrentUser();
+    const currentRole = userData?.user?.role as Role | undefined;
+    const canManageTeams = Boolean(
+        currentRole && currentRole in permissions && permissions[currentRole].canManageTeams
+    );
+
+    if (!canManageTeams) {
+        return <AccessDenied backHref="/teams" backLabel="Back to Teams" />;
+    }
+
     const { id } = await params;
-    const teamResponse = await getTeam(id);
+    let teamResponse;
+    try {
+        teamResponse = await getTeam(id);
+    } catch (error) {
+        if (error instanceof FetchError && error.status === 403) {
+            return (
+                <AccessDenied
+                    message={error.message}
+                    backHref="/teams"
+                    backLabel="Back to Teams"
+                />
+            );
+        }
+        throw error;
+    }
 
     if (!teamResponse) {
         notFound();

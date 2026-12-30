@@ -3,6 +3,12 @@ import { getAgent } from "../../../_services/agents.service";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import AccessDenied from "@/components/shared/AccessDenied";
+import { permissions } from "@/config/constants/index";
+import { getCurrentUser } from "@/app/(auth)/_services/auth.service";
+import { FetchError } from "@/lib/fetcher";
+
+type Role = keyof typeof permissions;
 
 type AgentEditProps = {
     params: Promise<{
@@ -11,8 +17,32 @@ type AgentEditProps = {
 };
 
 export default async function AgentEdit({ params }: AgentEditProps) {
+    const userData = await getCurrentUser();
+    const currentRole = userData?.user?.role as Role | undefined;
+    const canManageAgents = Boolean(
+        currentRole && currentRole in permissions && permissions[currentRole].canManageAgents
+    );
+
+    if (!canManageAgents) {
+        return <AccessDenied backHref="/dashboard" backLabel="Back to Dashboard" />;
+    }
+
     const { id } = await params;
-    const agentResponse = await getAgent(id);
+    let agentResponse;
+    try {
+        agentResponse = await getAgent(id);
+    } catch (error) {
+        if (error instanceof FetchError && error.status === 403) {
+            return (
+                <AccessDenied
+                    message={error.message}
+                    backHref="/agents"
+                    backLabel="Back to Agents"
+                />
+            );
+        }
+        throw error;
+    }
 
     if (!agentResponse) {
         notFound();

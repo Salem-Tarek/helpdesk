@@ -3,6 +3,12 @@ import { getTicket } from "../../../_services/tickets.service";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import AccessDenied from "@/components/shared/AccessDenied";
+import { FetchError } from "@/lib/fetcher";
+import { permissions } from "@/config/constants/index";
+import { getCurrentUser } from "@/app/(auth)/_services/auth.service";
+
+type Role = keyof typeof permissions;
 
 type TicketEditProps = {
     params: Promise<{
@@ -11,8 +17,32 @@ type TicketEditProps = {
 };
 
 export default async function TicketEdit({ params }: TicketEditProps) {
+    const userData = await getCurrentUser();
+    const currentRole = userData?.user?.role as Role | undefined;
+    const canManageTickets = Boolean(
+        currentRole && currentRole in permissions && permissions[currentRole].canManageTickets
+    );
+
+    if (!canManageTickets) {
+        return <AccessDenied backHref="/tickets" backLabel="Back to Tickets" />;
+    }
+
     const { id } = await params;
-    const ticketResponse = await getTicket(id);
+    let ticketResponse;
+    try {
+        ticketResponse = await getTicket(id);
+    } catch (error) {
+        if (error instanceof FetchError && error.status === 403) {
+            return (
+                <AccessDenied
+                    message={error.message}
+                    backHref="/tickets"
+                    backLabel="Back to Tickets"
+                />
+            );
+        }
+        throw error;
+    }
 
     if (!ticketResponse) {
         notFound();

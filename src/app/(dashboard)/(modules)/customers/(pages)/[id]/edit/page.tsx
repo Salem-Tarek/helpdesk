@@ -3,6 +3,12 @@ import { getCustomer } from "../../../_services/customers.service";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import AccessDenied from "@/components/shared/AccessDenied";
+import { FetchError } from "@/lib/fetcher";
+import { permissions } from "@/config/constants/index";
+import { getCurrentUser } from "@/app/(auth)/_services/auth.service";
+
+type Role = keyof typeof permissions;
 
 type CustomerEditProps = {
     params: Promise<{
@@ -11,8 +17,32 @@ type CustomerEditProps = {
 };
 
 export default async function CustomerEdit({ params }: CustomerEditProps) {
+    const userData = await getCurrentUser();
+    const currentRole = userData?.user?.role as Role | undefined;
+    const canManageCustomers = Boolean(
+        currentRole && currentRole in permissions && permissions[currentRole].canManageCustomers
+    );
+
+    if (!canManageCustomers) {
+        return <AccessDenied backHref="/customers" backLabel="Back to Customers" />;
+    }
+
     const { id } = await params;
-    const customerResponse = await getCustomer(id);
+    let customerResponse;
+    try {
+        customerResponse = await getCustomer(id);
+    } catch (error) {
+        if (error instanceof FetchError && error.status === 403) {
+            return (
+                <AccessDenied
+                    message={error.message}
+                    backHref="/customers"
+                    backLabel="Back to Customers"
+                />
+            );
+        }
+        throw error;
+    }
 
     if (!customerResponse) {
         notFound();

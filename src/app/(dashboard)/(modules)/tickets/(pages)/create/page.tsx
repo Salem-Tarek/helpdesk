@@ -1,6 +1,21 @@
 import CreateUpdateTicketForm from "../../_components/CreateUpdateTicketForm";
+import AccessDenied from "@/components/shared/AccessDenied";
+import { permissions } from "@/config/constants/index";
+import { getCurrentUser } from "@/app/(auth)/_services/auth.service";
 
-export default function CreateTicketPage() {
+type Role = keyof typeof permissions;
+
+export default async function CreateTicketPage() {
+    const userData = await getCurrentUser();
+    const currentRole = userData?.user?.role as Role | undefined;
+    const canManageTickets = Boolean(
+        currentRole && currentRole in permissions && permissions[currentRole].canManageTickets
+    );
+
+    if (!canManageTickets) {
+        return <AccessDenied backHref="/tickets" backLabel="Back to Tickets" />;
+    }
+
     return (
         <div className="space-y-6">
             <div>
