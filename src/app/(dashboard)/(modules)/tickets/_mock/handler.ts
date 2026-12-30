@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { tickets } from "./data";
 import type { CreateTicketPayload, Ticket } from "../_types/index";
-import { resolveRequestUser } from "@/mocks/auth";
+import { resolveRequestUser, requireModuleAccess, requireModuleViewAccess } from "@/mocks/auth";
 
 async function resolveTicketRelations(
     body: Pick<CreateTicketPayload, "customerId" | "teamId" | "agentId">
@@ -53,6 +53,9 @@ async function resolveTicketRelations(
 
 export const handlers = [
     http.get("*/tickets/stats", ({ request }) => {
+        const denied = requireModuleViewAccess(request, "canViewTickets");
+        if (denied) return denied;
+
         const currentUser = resolveRequestUser(request);
         const scopedTickets =
             currentUser?.role === "agent"
@@ -84,6 +87,9 @@ export const handlers = [
     }),
 
     http.get("*/ticket/:id", ({ request, params }) => {
+        const denied = requireModuleViewAccess(request, "canViewTickets");
+        if (denied) return denied;
+
         const { id } = params;
 
         const ticket = tickets.find((t) => String(t.id) === String(id));
@@ -109,33 +115,12 @@ export const handlers = [
         return HttpResponse.json({ data: ticket });
     }),
 
-    http.get("*/tickets/:id", ({ request, params }) => {
-        const { id } = params;
 
-        const ticket = tickets.find((t) => String(t.id) === String(id));
-
-        if (!ticket) {
-            return HttpResponse.json(
-                { message: `Ticket with id "${id}" not found` },
-                { status: 404 }
-            );
-        }
-
-        const currentUser = resolveRequestUser(request);
-        if (
-            currentUser?.role === "agent" &&
-            String(ticket.agent?.id) !== String(currentUser.id)
-        ) {
-            return HttpResponse.json(
-                { message: "You do not have access to get this info." },
-                { status: 403 }
-            );
-        }
-
-        return HttpResponse.json({ data: ticket });
-    }),
 
     http.get("*/tickets", ({ request }) => {
+        const denied = requireModuleViewAccess(request, "canViewTickets");
+        if (denied) return denied;
+
         const url = new URL(request.url);
 
         const rawLimit = url.searchParams.get("limit");
@@ -245,10 +230,12 @@ export const handlers = [
     }),
 
     http.patch("*/tickets/:id", async ({ request, params }) => {
-        const body = (await request.json()) as CreateTicketPayload;
+        const body = (await request.json()) as Partial<CreateTicketPayload>;
         const { id } = params;
 
-        const ticketIndex = tickets.findIndex(ticket => ticket.id === id);
+        const ticketIndex = tickets.findIndex(
+            (ticket) => String(ticket.id) === String(id)
+        );
 
         if (ticketIndex === -1) {
             return HttpResponse.json(
@@ -258,17 +245,20 @@ export const handlers = [
         }
 
         const existingTicket = tickets[ticketIndex];
-        const { customer, team, agent } = await resolveTicketRelations(body);
+        const { customerId, teamId, agentId, ...fields } = body;
+
+        const { customer, team, agent } = await resolveTicketRelations({
+            customerId: customerId ?? existingTicket.customer.id,
+            teamId: teamId !== undefined ? teamId : existingTicket.team?.id,
+            agentId: agentId !== undefined ? agentId : existingTicket.agent?.id,
+        });
 
         const updatedTicket: Ticket = {
             ...existingTicket,
-            subject: body.subject,
-            description: body.description,
-            priority: body.priority,
-            status: body.status ?? existingTicket.status,
-            customer,
-            team: body.teamId !== undefined ? team : existingTicket.team,
-            agent: body.agentId !== undefined ? agent : existingTicket.agent,
+            ...fields,
+            customer: customerId !== undefined ? customer : existingTicket.customer,
+            team: teamId !== undefined ? team : existingTicket.team,
+            agent: agentId !== undefined ? agent : existingTicket.agent,
         };
 
         tickets[ticketIndex] = updatedTicket;
@@ -279,10 +269,15 @@ export const handlers = [
         );
     }),
 
-    http.delete("*/tickets/:id", async ({ params }) => {
+    http.delete("*/tickets/:id", async ({ request, params }) => {
+        const denied = requireModuleAccess(request, "canManageTickets");
+        if (denied) return denied;
+
         const { id } = params;
 
-        const ticketIndex = tickets.findIndex(ticket => ticket.id === id);
+        const ticketIndex = tickets.findIndex(
+            (ticket) => String(ticket.id) === String(id)
+        );
 
         if (ticketIndex === -1) {
             return HttpResponse.json(

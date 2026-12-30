@@ -24,7 +24,7 @@ export default async function TeamEdit({ params }: TeamEditProps) {
     );
 
     if (!canManageTeams) {
-        return <AccessDenied backHref="/teams" backLabel="Back to Teams" />;
+        return <AccessDenied backHref="/dashboard" backLabel="Back to Dashboard" />;
     }
 
     const { id } = await params;
@@ -36,8 +36,8 @@ export default async function TeamEdit({ params }: TeamEditProps) {
             return (
                 <AccessDenied
                     message={error.message}
-                    backHref="/teams"
-                    backLabel="Back to Teams"
+                    backHref="/dashboard"
+                    backLabel="Back to Dashboard"
                 />
             );
         }

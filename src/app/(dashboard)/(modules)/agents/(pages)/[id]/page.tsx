@@ -45,8 +45,8 @@ export default async function AgentDetails({ params }: AgentDetailsProps) {
             return (
                 <AccessDenied
                     message={error.message}
-                    backHref="/agents"
-                    backLabel="Back to Agents"
+                    backHref="/dashboard"
+                    backLabel="Back to Dashboard"
                 />
             );
         }

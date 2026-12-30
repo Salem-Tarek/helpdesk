@@ -10,7 +10,7 @@ export async function getTickets(params: TicketsQueryParams, signal?: AbortSigna
 
 export async function getTicket(id: string | number) {
     try {
-        return await fetcher<TicketResponse>(`/ticket/${id}`);
+        return await fetcher<TicketResponse>(`${API_URL}/ticket/${id}`);
     } catch (error) {
         if (error instanceof FetchError && error.status === 404) {
             return null;

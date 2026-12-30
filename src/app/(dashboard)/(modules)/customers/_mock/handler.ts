@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { customers } from "./data";
-import { requireModuleViewAccess } from "@/mocks/auth";
+import { requireModuleViewAccess, requireModuleAccess } from "@/mocks/auth";
 import type {
     CreateCustomerPayload,
     UpdateCustomerPayload,
@@ -167,7 +167,10 @@ export const handlers = [
         );
     }),
 
-    http.delete("*/customers/:id", async ({ params }) => {
+    http.delete("*/customers/:id", async ({ request, params }) => {
+        const denied = requireModuleAccess(request, "canManageTickets");
+        if (denied) return denied;
+
         const { id } = params;
 
         const customerIndex = customers.findIndex(

@@ -5,12 +5,12 @@ import { AgentsResponse, AgentsStats, AgentResponse, AgentsQueryParams } from ".
 import { API_URL } from "@/config/api";
 
 export function getAgents(params: AgentsQueryParams, signal?: AbortSignal) {
-    return fetcher<AgentsResponse>(`/agents`, { params, signal, cache: "no-store" })
+    return fetcher<AgentsResponse>(`${API_URL}/agents`, { params, signal, cache: "no-store" })
 }
 
 export function getAgent(id: string | number) {
     try {
-        return fetcher<AgentResponse>(`/agent/${id}`);
+        return fetcher<AgentResponse>(`${API_URL}/agent/${id}`);
     } catch (error) {
         if (error instanceof FetchError && error.status === 404) {
             return null;

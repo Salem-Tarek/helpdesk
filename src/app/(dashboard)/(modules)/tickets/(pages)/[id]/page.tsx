@@ -22,8 +22,8 @@ export default async function TicketDetails({ params }: TicketDetailsProps) {
             return (
                 <AccessDenied
                     message={error.message}
-                    backHref="/tickets"
-                    backLabel="Back to Tickets"
+                    backHref="/dashboard"
+                    backLabel="Back to Dashboard"
                 />
             );
         }

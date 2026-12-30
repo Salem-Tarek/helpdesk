@@ -10,7 +10,7 @@ export async function getCustomers(params: CustomersQueryParams, signal?: AbortS
 
 export async function getCustomer(id: string | number) {
     try {
-        return await fetcher<CustomerResponse>(`/customer/${id}`);
+        return await fetcher<CustomerResponse>(`${API_URL}/customer/${id}`);
     } catch (error) {
         if (error instanceof FetchError && error.status === 404) {
             return null;

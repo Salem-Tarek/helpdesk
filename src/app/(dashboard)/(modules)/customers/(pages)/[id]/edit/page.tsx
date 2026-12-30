@@ -24,7 +24,7 @@ export default async function CustomerEdit({ params }: CustomerEditProps) {
     );
 
     if (!canManageCustomers) {
-        return <AccessDenied backHref="/customers" backLabel="Back to Customers" />;
+        return <AccessDenied backHref="/dashboard" backLabel="Back to Dashboard" />;
     }
 
     const { id } = await params;
@@ -36,8 +36,8 @@ export default async function CustomerEdit({ params }: CustomerEditProps) {
             return (
                 <AccessDenied
                     message={error.message}
-                    backHref="/customers"
-                    backLabel="Back to Customers"
+                    backHref="/dashboard"
+                    backLabel="Back to Dashboard"
                 />
             );
         }

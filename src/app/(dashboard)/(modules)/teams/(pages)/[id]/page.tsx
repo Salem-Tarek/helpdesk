@@ -29,8 +29,8 @@ export default async function TeamDetails({ params }: TeamDetailsProps) {
             return (
                 <AccessDenied
                     message={error.message}
-                    backHref="/teams"
-                    backLabel="Back to Teams"
+                    backHref="/dashboard"
+                    backLabel="Back to Dashboard"
                 />
             );
         }

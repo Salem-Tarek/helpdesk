@@ -36,8 +36,8 @@ export default async function AgentEdit({ params }: AgentEditProps) {
             return (
                 <AccessDenied
                     message={error.message}
-                    backHref="/agents"
-                    backLabel="Back to Agents"
+                    backHref="/dashboard"
+                    backLabel="Back to Dashboard"
                 />
             );
         }

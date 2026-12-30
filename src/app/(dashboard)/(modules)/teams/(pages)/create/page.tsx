@@ -13,7 +13,7 @@ export default async function CreateTeamPage() {
     );
 
     if (!canManageTeams) {
-        return <AccessDenied backHref="/teams" backLabel="Back to Teams" />;
+        return <AccessDenied backHref="/dashboard" backLabel="Back to Dashboard" />;
     }
 
     return (

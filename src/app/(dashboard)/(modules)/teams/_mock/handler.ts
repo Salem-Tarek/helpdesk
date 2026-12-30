@@ -1,28 +1,16 @@
 import { http, HttpResponse } from "msw";
 import { teams } from "./data";
-import { requireModuleViewAccess } from "@/mocks/auth";
+import { requireModuleViewAccess, requireModuleAccess } from "@/mocks/auth";
 import type {
     CreateTeamPayload,
     UpdateTeamPayload,
     Team,
-    agentObject,
 } from "../_types/index";
-import { API_URL } from '@/config/api'
-
-// const toAgents = (ids: string[]) =>
-//     agents
-//         .filter((agent) => ids.includes(String(agent.id)))
-//         .map((agent) => ({ id: String(agent.id), name: agent.name }));
 
 const toAgents = async (ids: string[]): Promise<Team["agents"]> => {
-    if (ids.length === 0) return [];
+    const { agents } = await import("@/app/(dashboard)/(modules)/agents/_mock/data");
 
-    const res = await fetch(`${API_URL}/agents?limit=all`);
-    if (!res.ok) throw new Error("Failed to fetch agents");
-
-    const { data } = (await res.json()) as { data: agentObject[] };
-
-    return data
+    return agents
         .filter((agent) => ids.includes(String(agent.id)))
         .map((agent) => ({ id: String(agent.id), name: agent.name }));
 };
@@ -141,7 +129,7 @@ export const handlers = [
         });
     }),
 
-    http.post(`${API_URL}/teams`, async ({ request }) => {
+    http.post(`*/teams`, async ({ request }) => {
         const body = (await request.json()) as CreateTeamPayload;
 
         // Check for a duplicate name before building anything
@@ -169,12 +157,12 @@ export const handlers = [
         teams.unshift(newTeam);
 
         return HttpResponse.json(
-            { message: "Team created successfully" },
+            { data: newTeam, message: "Team created successfully" },
             { status: 201 }
         );
     }),
 
-    http.patch(`${API_URL}/teams/:id`, async ({ request, params }) => {
+    http.patch(`*/teams/:id`, async ({ request, params }) => {
         const body = (await request.json()) as UpdateTeamPayload;
         const { id } = params;
 
@@ -200,12 +188,13 @@ export const handlers = [
         teams[teamIndex] = updatedTeam;
 
         return HttpResponse.json(
-            { message: "Team updated successfully" },
-            { status: 200 }
+            { data: updatedTeam, message: "Team updated successfully" }, { status: 200 }
         );
     }),
 
-    http.delete("*/teams/:id", async ({ params }) => {
+    http.delete("*/teams/:id", async ({ request, params }) => {
+        const denied = requireModuleAccess(request, "canManageTickets");
+        if (denied) return denied;
         const { id } = params;
 
         const teamIndex = teams.findIndex(

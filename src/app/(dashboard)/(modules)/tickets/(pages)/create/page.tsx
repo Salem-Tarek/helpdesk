@@ -13,7 +13,7 @@ export default async function CreateTicketPage() {
     );
 
     if (!canManageTickets) {
-        return <AccessDenied backHref="/tickets" backLabel="Back to Tickets" />;
+        return <AccessDenied backHref="/dashboard" backLabel="Back to Dashboard" />;
     }
 
     return (

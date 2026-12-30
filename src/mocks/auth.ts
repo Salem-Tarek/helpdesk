@@ -43,3 +43,5 @@ export function requireModuleViewAccess(
 
     return null;
 }
+
+export const requireModuleAccess = requireModuleViewAccess;

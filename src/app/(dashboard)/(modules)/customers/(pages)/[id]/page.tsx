@@ -28,8 +28,8 @@ export default async function CustomerDetails({ params }: CustomerDetailsProps) 
             return (
                 <AccessDenied
                     message={error.message}
-                    backHref="/customers"
-                    backLabel="Back to Customers"
+                    backHref="/dashboard"
+                    backLabel="Back to Dashboard"
                 />
             );
         }

@@ -13,7 +13,7 @@ export default async function CreateCustomerPage() {
     );
 
     if (!canManageCustomers) {
-        return <AccessDenied backHref="/customers" backLabel="Back to Customers" />;
+        return <AccessDenied backHref="/dashboard" backLabel="Back to Dashboard" />;
     }
 
     return (

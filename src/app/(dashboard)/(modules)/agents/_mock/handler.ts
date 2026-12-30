@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { agents } from "./data";
-import { requireModuleViewAccess } from "@/mocks/auth";
+import { requireModuleViewAccess, requireModuleAccess } from "@/mocks/auth";
 import type {
     CreateAgentPayload,
     UpdateAgentPayload,
@@ -191,7 +191,10 @@ export const handlers = [
         );
     }),
 
-    http.delete("*/agents/:id", async ({ params }) => {
+    http.delete("*/agents/:id", async ({ request, params }) => {
+        const denied = requireModuleAccess(request, "canManageTickets");
+        if (denied) return denied;
+
         const { id } = params;
 
         const agentIndex = agents.findIndex(

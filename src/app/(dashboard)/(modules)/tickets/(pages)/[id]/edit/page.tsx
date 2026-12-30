@@ -24,7 +24,7 @@ export default async function TicketEdit({ params }: TicketEditProps) {
     );
 
     if (!canManageTickets) {
-        return <AccessDenied backHref="/tickets" backLabel="Back to Tickets" />;
+        return <AccessDenied backHref="/dashboard" backLabel="Back to Dashboard" />;
     }
 
     const { id } = await params;
@@ -36,8 +36,8 @@ export default async function TicketEdit({ params }: TicketEditProps) {
             return (
                 <AccessDenied
                     message={error.message}
-                    backHref="/tickets"
-                    backLabel="Back to Tickets"
+                    backHref="/dashboard"
+                    backLabel="Back to Dashboard"
                 />
             );
         }
