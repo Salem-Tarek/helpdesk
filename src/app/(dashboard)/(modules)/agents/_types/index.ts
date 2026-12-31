@@ -26,6 +26,7 @@ export type AgentsQueryParams = ListQueryParams & {
     search?: string;
     status?: AgentStatus;
     role?: AgentRoles;
+    access?: boolean
 }
 
 export type AgentsStats = {

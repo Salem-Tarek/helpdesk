@@ -17,7 +17,8 @@ import {
 
 export default function CreateUpdateTeamForm({ defaultValues = {}, isEdit = false, id = '' }: CreateUpdateTeamFormProps) {
     const { data, isFetching, isError } = useAgents({
-        limit: 'all'
+        limit: 'all',
+        access: true
     });
 
     const agentOptions = useMemo(

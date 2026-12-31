@@ -49,10 +49,11 @@ export const handlers = [
     }),
 
     http.get("*/agents", ({ request }) => {
-        const denied = requireModuleViewAccess(request, "canViewAgents");
-        if (denied) return denied;
-
         const url = new URL(request.url);
+        const access = url.searchParams.get("access")
+
+        const denied = requireModuleViewAccess(request, "canViewAgents");
+        if (denied && !access) return denied;
 
         const rawLimit = url.searchParams.get("limit");
         const isAll = rawLimit?.trim().toLowerCase() === "all";

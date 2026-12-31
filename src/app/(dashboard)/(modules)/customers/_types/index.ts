@@ -27,6 +27,7 @@ export type CustomerStatusFilter = CustomerStatus | "all";
 export type CustomersQueryParams = ListQueryParams & {
     search?: string,
     status?: CustomerStatusFilter,
+    access?: boolean,
 }
 
 // ========================

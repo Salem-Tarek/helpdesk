@@ -21,10 +21,12 @@ export default function CreateUpdateTicketForm({ defaultValues = {}, isEdit = fa
     }, [defaultValues.teamId]);
 
     const { data, isFetching } = useCustomers({
-        limit: 'all'
+        limit: 'all',
+        access: true
     });
     const { data: teamsData, isFetching: isFetchingTeams } = useTeams({
-        limit: 'all'
+        limit: 'all',
+        access: true
     });
 
     const customerOptions = useMemo(

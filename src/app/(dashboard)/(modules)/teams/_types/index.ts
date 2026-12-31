@@ -28,6 +28,7 @@ export type TeamsQueryParams = ListQueryParams & {
     search?: string;
     status?: TeamStatus;
     category?: TeamCategory;
+    access?: boolean;
 }
 
 export type TeamColumnsProps = {

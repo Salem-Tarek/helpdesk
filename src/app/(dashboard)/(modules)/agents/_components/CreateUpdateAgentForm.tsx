@@ -16,6 +16,7 @@ import { AGENT_ROLES, AGENT_STATUSES } from "../_constants";
 export default function CreateUpdateAgentForm({ defaultValues = {}, isEdit = false, id = '' }: CreateUpdateAgentFormProps) {
     const { data: teamsData, isFetching: isFetchingTeams } = useTeams({
         limit: "all",
+        access: true
     });
 
     const teamOptions = useMemo(
